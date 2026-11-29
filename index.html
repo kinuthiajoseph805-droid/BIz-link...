@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a7a4b">
+<meta name="description" content="BIZ Link is the student marketplace for Machakos University.">
+<title>BIZ Link | Machakos University marketplace</title>
+<style>
+:root{--bg:#f4f7f5;--s:#fff;--s2:#e9f2ed;--ink:#12261c;--mute:#5f7367;--line:#dbe5df;--brand:#0a7a4b;--brand-d:#07603a;--sun:#ffc83d;--bad:#c23b3b;--sh:0 12px 34px rgba(10,60,35,.12);color-scheme:light}
+:root[data-theme=dark]{--bg:#0d1511;--s:#16211b;--s2:#1f2e26;--ink:#eaf4ee;--mute:#9db2a5;--line:#2a3b32;--brand:#1fa56d;--brand-d:#178556;--sh:0 12px 34px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding:0 20px}
+.btn{border:1px solid var(--line);background:var(--s);border-radius:12px;padding:10px 16px;font-weight:700;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand-d)}.btn:disabled{opacity:.6;cursor:wait}
+.top{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:62px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:-.8px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--sun);color:#143626;display:grid;place-items:center;font-size:18px}
+.nav{display:flex;gap:8px;align-items:center}
+.nav .btn{background:#ffffff1c;border-color:#ffffff3d;color:#fff;position:relative}.nav .btn.sell{background:var(--sun);border-color:var(--sun);color:#143626}
+.dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}.dot:empty,.dot[hidden]{display:none}
+.hero{padding:44px 0 18px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.04;letter-spacing:-2.4px;margin:0 0 12px;max-width:16ch}
+.lead{color:var(--mute);font-size:17px;max-width:52ch;margin:0 0 22px}
+.search{display:flex;align-items:center;gap:10px;background:var(--s);border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 18px;max-width:560px;box-shadow:var(--sh);transition:border-color .15s}
+.search:focus-within{border-color:var(--brand)}.search input{flex:1;border:0;background:none;outline:none;padding:10px 0;min-width:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab,.chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:var(--s);color:var(--mute);padding:8px 15px;font-weight:700}
+.chip{padding:6px 12px;font-size:13px;font-weight:600}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}.chip.on{background:var(--s2);border-color:var(--brand);color:var(--brand)}
+.bar{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding-bottom:70px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.pic{height:150px;background:var(--s2);display:grid;place-items:center;font-size:52px;position:relative}
+.pic em{position:absolute;left:10px;top:10px;font-style:normal;font-size:11px;font-weight:800;background:var(--s);padding:4px 9px;border-radius:99px}
+.cb{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}.cb h3{margin:0;font-size:16px;line-height:1.3}
+.price{font-weight:900;font-size:18px;color:var(--brand)}.meta,.desc{font-size:13px;color:var(--mute)}.desc{margin:2px 0 8px}
+.acts{display:flex;gap:8px;margin-top:auto}.acts .btn{flex:1;padding:9px 8px;font-size:13px}
+.sk{pointer-events:none}.sk .pic,.sk i{background:linear-gradient(100deg,var(--s2) 30%,var(--line) 50%,var(--s2) 70%) 0 0/300% 100%;animation:sh 1.2s linear infinite}
+.sk i{display:block;height:14px;border-radius:7px;margin:6px 0}@keyframes sh{to{background-position:-300% 0}}
+.empty{grid-column:1/-1;text-align:center;padding:44px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:18px}
+.note{background:color-mix(in srgb,var(--sun) 20%,var(--s));border:1px solid color-mix(in srgb,var(--sun) 60%,var(--line));border-radius:12px;padding:10px 13px;font-size:13px;margin:10px 0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:13px}footer a{color:var(--brand);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--s);color:var(--ink);padding:0;width:min(520px,calc(100% - 24px));max-height:90vh;box-shadow:var(--sh)}
+dialog[open]{animation:pop .2s ease-out}dialog::backdrop{background:#04120b99;backdrop-filter:blur(4px)}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px 6px}.mh h2{margin:0;font-size:22px;letter-spacing:-.5px}
+.mb{padding:8px 20px 20px}.x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:16px}
+.f{margin:12px 0}.f label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+input:not([type=checkbox]),select,textarea{width:100%;border:1px solid var(--line);background:var(--s);border-radius:12px;padding:11px 13px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
+.seg{display:flex;background:var(--s2);border-radius:13px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font-weight:700;color:var(--mute)}.seg .on{background:var(--s);color:var(--ink);box-shadow:0 1px 4px #0002}
+.inbox{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.convo{display:flex;gap:12px;text-align:left;width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--s)}.convo:hover{background:var(--s2)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}.convo .t{flex:1;min-width:0}.convo b,.convo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.convo span{font-size:13px;color:var(--mute)}.convo small{color:var(--mute);font-size:11px;text-align:right}
+.convo .dot{position:static;display:inline-grid;margin-top:4px}
+.chat{height:min(360px,50vh);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.msg{max-width:80%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--s);border:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap;animation:pop .15s}
+.msg.me{align-self:flex-end;background:var(--brand);border-color:var(--brand);color:#fff;border-radius:16px 16px 4px 16px}.msg small{display:block;font-size:10px;opacity:.7;margin-top:2px}
+.send{display:flex;gap:8px;align-items:flex-end}.send textarea{resize:none}.send .btn{flex:none}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:50;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;box-shadow:var(--sh);font-weight:600;animation:pop .2s}.toast.err{background:var(--bad);color:#fff}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic.has{overflow:hidden}
+.pick{display:flex;gap:8px;flex-wrap:wrap}.pick .add{width:84px;height:84px;border:2px dashed var(--line);border-radius:14px;background:var(--s2);font-weight:700;color:var(--brand);font-size:12px}
+.pick .th{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}.pick .th img{width:100%;height:100%;object-fit:cover}.pick .th button{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:50%;background:#000a;color:#fff}
+.pic em.st{top:auto;bottom:10px;background:var(--sun);color:#143626}
+.rep{border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;margin-top:8px;padding:2px;align-self:flex-start}
+.ai{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.ai img{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:6px}.row.wrap{flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:12px}.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+#hello{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad{margin:0 0 40px;padding:22px;border-radius:20px;background:var(--s2);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ad h2{margin:0 0 4px;font-size:20px;letter-spacing:-.4px}.ad p{margin:0;color:var(--mute);max-width:48ch}.ad .btns{display:flex;gap:8px;flex-wrap:wrap}.ad a.btn{text-decoration:none;color:var(--ink)}
+.dock{display:none}
+@media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
+.dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.dock button{border:0;background:none;display:flex;flex-direction:column;align-items:center;min-width:64px;color:var(--mute);font-size:11px;font-weight:700;position:relative}.dock button span{font-size:21px;line-height:1.2}.dock .dot{right:10px;top:-2px}
+#toasts{bottom:84px}footer{padding-bottom:90px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="brand"><div class="mark">B</div>BIZ Link</div>
+  <nav class="nav">
+    <button class="btn" id="themeBtn" aria-label="Switch light or dark theme">◐</button>
+    <button class="btn" id="adminBtn" hidden>Admin <span class="dot" id="adminDot" hidden></span></button>
+    <button class="btn hide-m" id="msgBtn">Messages <span class="dot" id="badge" hidden></span></button>
+    <button class="btn hide-m" id="authBtn">Sign in</button>
+    <button class="btn sell" id="sellBtn">＋ Sell</button>
+  </nav>
+</div></div>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Everything your campus is selling.</h1>
+    <p class="lead">Find books, gadgets, food and student services from people at Machakos University, then message them privately.</p>
+    <label class="search"><input id="q" type="search" placeholder="Search products, services or businesses" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search</button></label>
+  </section>
+  <section id="market">
+    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="chips"></div>
+    <div class="bar"><span id="label"></span><span id="count"></span></div>
+    <div class="note" id="hello"></div>
+    <main class="grid" id="grid" aria-live="polite"></main>
+  </section>
+  <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of students at Machakos University. Featured spots are available.</p></div>
+    <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a></div></section>
+  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.</footer>
+</div>
+
+<nav class="dock" aria-label="Quick navigation">
+  <button id="dHome"><span>⌂</span>Home</button>
+  <button id="dSell"><span>＋</span>Sell</button>
+  <button id="dMsg"><span>✉</span>Chats <span class="dot" id="badge2" hidden></span></button>
+  <button id="dAcct"><span>♙</span>Account</button>
+</nav>
+
+<dialog id="authDlg"><div class="mh"><h2 id="authTitle">Sign in</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
+  <div class="seg" id="authSeg"><button class="on" data-mode="login" type="button">Sign in</button><button data-mode="register" type="button">Create account</button></div>
+  <form id="authForm">
+    <div class="f" id="nameF" hidden><label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your name"></div>
+    <div class="f"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+    <div class="f"><label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    <button type="button" class="rep" id="forgot">Forgot your password?</button>
+    <div id="termsF" hidden><label class="chk"><input type="checkbox" id="terms"><span>I agree to the BIZ Link rules: no scams, no fake or banned items, and I will respect other students. Accounts that break these rules can be removed.</span></label></div>
+    <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="authGo" type="submit">Continue</button></div>
+  </form></div></dialog>
+
+<dialog id="sellDlg"><div class="mh"><h2 id="sellTitle">List a product</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
+  <form id="sellForm">
+    <div class="f"><label for="iName">What are you listing?</label><input id="iName" required maxlength="70" placeholder="e.g. Scientific calculator"></div>
+    <div class="two"><div class="f"><label for="iPrice">Price (KSh)</label><input id="iPrice" type="number" min="0" required placeholder="1500"></div>
+    <div class="f"><label for="iType">Type</label><select id="iType"><option value="Products">Product</option><option value="Services">Service</option><option value="Businesses">Business</option></select></div></div>
+    <div class="two"><div class="f"><label for="iCat">Category</label><select id="iCat"></select></div>
+    <div class="f" id="condF"><label for="iCond">Condition</label><select id="iCond"><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option></select></div></div>
+    <div class="f"><label for="iMeet">Where can buyers meet you?</label><input id="iMeet" required placeholder="e.g. Main gate or Hostel B"></div>
+    <div class="f"><label for="iDesc">Details</label><textarea id="iDesc" rows="3" maxlength="300" placeholder="Condition, what is included, when you are free"></textarea></div>
+    <div class="f"><label>Photos (up to 4)</label><div class="pick" id="pick"><button type="button" class="add" id="addPhoto">＋ Add photos</button></div><input id="photoIn" type="file" accept="image/*" multiple hidden></div>
+    <div class="note">Buyers contact you through BIZ Link messages, so your phone number stays private. The admin checks each new listing before it goes live.</div>
+    <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="sellGo" type="submit">Publish listing</button></div>
+  </form></div></dialog>
+
+<dialog id="msgDlg"><div class="mh"><h2 id="msgTitle">Messages</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
+  <div id="inboxV"><div class="inbox" id="inbox"></div></div>
+  <div id="threadV" hidden>
+    <div class="row" style="margin:0"><button class="btn" id="backBtn" type="button">‹ All chats</button><button class="btn" id="repChat" type="button">Report this chat</button></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
+  </div></div></dialog>
+
+<dialog id="newPwDlg"><div class="mh"><h2>Choose a new password</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="newPwForm">
+  <div class="f"><label for="newPw">New password</label><input id="newPw" type="password" required minlength="6" autocomplete="new-password"></div>
+  <div class="f"><label for="newPw2">Type it again</label><input id="newPw2" type="password" required minlength="6" autocomplete="new-password"></div>
+  <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
+
+<dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
+  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button></div>
+  <div id="adminBody"></div></div></dialog>
+
+<dialog id="repDlg"><div class="mh"><h2>Report a problem</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="repForm">
+  <div class="f"><label for="repWhy">What is the problem?</label><select id="repWhy"><option value="scam">Scam or asking for money first</option><option value="fake_item">Fake or misleading item</option><option value="prohibited_item">Prohibited item</option><option value="abuse">Rude or abusive behaviour</option><option value="other">Something else</option></select></div>
+  <div class="f"><label for="repNote">Tell us more (optional)</label><textarea id="repNote" rows="3" maxlength="500"></textarea></div>
+  <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="repGo" type="submit">Send report</button></div></form></div></dialog>
+
+<div id="toasts" role="status"></div>
+
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const sb=createClient("https://vqrvvmccaybzfdxjtsli.supabase.co","sb_publishable_dFDo4DZFtitwLwhsHsvGrQ_yEtF4CkJ");
+
+/* If your listings table uses other column names, change the right-hand words here. */
+const COL={seller:"owner_id",title:"title",price:"price",type:"listing_type",category:"category",condition:"item_condition",meet:"location",details:"description"};
+
+const CATS={Products:["Books & academic","Electronics","Clothes & shoes","Food & snacks","Beauty","Hostel & furniture","Other"],Services:["Photography","Design & creative","Tutoring","Other"],Businesses:["Food & snacks","Beauty","Clothes & shoes","Electronics","Other"]};
+const EMOJI={"Books & academic":"📚",Electronics:"🎧","Clothes & shoes":"👕","Food & snacks":"🥯",Beauty:"✨","Hostel & furniture":"🪑",Photography:"📸","Design & creative":"🎨",Tutoring:"📝"};
+const LABEL={Products:"Recently listed",Services:"Student services",Businesses:"Student businesses"};
+const TABNAME={Products:"Products",Services:"Student services",Businesses:"Student businesses"};
+const TYPES={product:"Products",service:"Services",business:"Businesses"},TYPEVAL={Products:"product",Services:"service",Businesses:"business"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ksh=n=>n>0?"KSh "+Number(n).toLocaleString("en-KE"):"Contact for price";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+function toast(m,k){const t=document.createElement("div");t.className="toast "+(k||"");t.textContent=m;$("#toasts").append(t);setTimeout(()=>t.remove(),k==="err"?9000:4200)}
+const show=id=>{const d=$(id);if(!d.open)d.showModal()};
+$$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()}));
+const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=t};
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+function theme(t){root.dataset.theme=t;store.set("biz_theme",t)}
+theme(store.get("biz_theme",matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
+
+/* ---------- listings ---------- */
+let isAdmin=false,adminTab="pending",repTarget=null,loaded=false;const repMap={};
+let listings=[],type="Products",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
+async function loadListings(){
+  $("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
+  const {data,error}=await sb.from("listings").select("*").limit(80);
+  if(error){console.warn("Listings could not be loaded:",error.message);toast("Database message: "+error.message,"err")}
+    listings=error?[]:data.map(fromRow).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+  draw();loaded=true;
+}
+function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class="tab ${t===type?"on":""}" data-t="${t}">${TABNAME[t]}</button>`).join("");$("#chips").innerHTML=["All",...CATS[type]].map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
+function draw(){
+  const q=$("#q").value.trim().toLowerCase();
+  const rows=listings.filter(x=>x.type===type&&(!x.status||x.status==="active"||(me&&x.seller_id===me.id))&&(cat==="All"||x.category===cat)&&`${x.name} ${x.details||""} ${x.meet||""} ${x.category}`.toLowerCase().includes(q));
+  $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3>${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join(""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+}
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();draw()}};
+$("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();draw()}};
+let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,150)};$("#goBtn").onclick=()=>{draw();$("#market").scrollIntoView()};
+$("#grid").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="emptySell")return sell();
+  if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
+  if(b.dataset.enq)enquire(listings.find(x=>String(x.id)===b.dataset.enq));
+  if(b.dataset.rep){const x=listings.find(y=>String(y.id)===b.dataset.rep);if(x)report({listing_id:String(x.id),reported_user:x.seller_id})}
+};
+
+/* ---------- auth ---------- */
+let me=null,mode="login";
+function setMode(m){mode=m;$("#forgot").hidden=m!=="login";$("#termsF").hidden=m==="login";$("#terms").required=m==="register";$("#authTitle").textContent=m==="login"?"Sign in":"Create account";$("#nameF").hidden=m==="login";$("#fullName").required=m==="register";$("#password").autocomplete=m==="login"?"current-password":"new-password";$$("#authSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m))}
+$("#authSeg").onclick=e=>e.target.dataset.mode&&setMode(e.target.dataset.mode);
+const openAuth=m=>{setMode(m||"login");show("#authDlg")};
+$("#authForm").onsubmit=async e=>{
+  e.preventDefault();const b=$("#authGo");busy(b,true,mode==="login"?"Signing in…":"Creating account…");
+  const email=$("#email").value.trim(),password=$("#password").value;
+  try{
+    if(mode==="register"){
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:$("#fullName").value.trim(),accepted_terms_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;$("#authDlg").close();
+      toast(data.session?"Account created. You are signed in.":"Check your email for a confirmation link, then sign in.");
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;$("#authDlg").close();toast("You are signed in.");
+    }
+  }catch(err){toast(err.message||"Could not continue. Please try again.","err")}
+  busy(b,false,"Continue");
+};
+async function account(){if(!me)return openAuth();if(confirm("Sign out of BIZ Link?")){await sb.auth.signOut();toast("You have signed out.")}}
+$("#authBtn").onclick=account;$("#dAcct").onclick=account;
+function setSession(s){me=s?.user||null;$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings()},0)}
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>show("#newPwDlg"),0);setSession(s)});
+setSession((await sb.auth.getSession()).data.session);
+
+/* ---------- selling ---------- */
+function fillCats(){const t=$("#iType").value;$("#iCat").innerHTML=CATS[t].map(c=>`<option>${esc(c)}</option>`).join("");$("#condF").hidden=t!=="Products";$("#sellTitle").textContent={Products:"List a product",Services:"Offer a service",Businesses:"Promote your business"}[t]}
+$("#iType").onchange=fillCats;fillCats();
+const sell=()=>{if(!me){toast("Sign in to list something.");return openAuth()}show("#sellDlg")};
+$("#sellBtn").onclick=sell;$("#dSell").onclick=sell;
+/* ---------- photos ---------- */
+const BUCKET="listing-photos",MAXP=4;let photos=[];
+const photoUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+function drawPick(){$("#pick").innerHTML=photos.map((f,i)=>`<div class="th"><img src="${f.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("")+(photos.length<MAXP?'<button type="button" class="add" id="addPhoto">＋ Add photos</button>':"")}
+async function shrink(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+}
+$("#pick").onclick=e=>{
+  if(e.target.closest("#addPhoto"))$("#photoIn").click();
+  const r=e.target.closest("[data-rm]");
+  if(r){URL.revokeObjectURL(photos[r.dataset.rm].url);photos.splice(+r.dataset.rm,1);drawPick()}
+};
+$("#photoIn").onchange=async e=>{
+  for(const f of [...e.target.files]){
+    if(photos.length>=MAXP){toast("You can add up to 4 photos.");break}
+    if(!f.type.startsWith("image/"))continue;
+    try{const blob=await shrink(f);photos.push({blob,url:URL.createObjectURL(blob)})}catch{toast("That photo could not be read.","err")}
+  }
+  e.target.value="";drawPick();
+};
+$("#sellForm").onsubmit=async e=>{
+  e.preventDefault();const b=$("#sellGo");busy(b,true,"Publishing…");
+  const row={[COL.seller]:me.id,[COL.title]:$("#iName").value.trim(),[COL.price]:Number($("#iPrice").value),[COL.type]:TYPEVAL[$("#iType").value],[COL.category]:$("#iCat").value,[COL.meet]:$("#iMeet").value.trim(),[COL.details]:$("#iDesc").value.trim()};
+  if($("#iType").value==="Products")row[COL.condition]=$("#iCond").value;
+  const paths=[];
+  for(const p of photos){
+    const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const {error:ue}=await sb.storage.from(BUCKET).upload(path,p.blob,{contentType:"image/jpeg"});
+    if(ue){busy(b,false,"Publish listing");return toast("Photo upload failed: "+(ue.message||"unknown error"),"err")}
+    paths.push(path);
+  }
+  if(paths.length)row.image_paths=paths;
+  const {error}=await sb.from("listings").insert(row);
+  busy(b,false,"Publish listing");
+  if(error)return toast("Could not publish: "+([error.message,error.details,error.hint].filter(Boolean).join(" ")||error.code||"unknown error"),"err");
+  photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];drawPick();
+  $("#sellForm").reset();fillCats();$("#sellDlg").close();type=TYPES[row[COL.type]];cat="All";tabs();await loadListings();toast("Sent for approval. Your listing goes live once the admin approves it.");
+};
+
+/* ---------- messaging ---------- */
+let inbox=[],convo=null,chan=null,seen=new Set();
+const when=iso=>{const d=new Date(iso),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})};
+function badge(n){["#badge","#badge2"].forEach(s=>{const el=$(s);el.textContent=n>99?"99+":n;el.hidden=!n})}
+async function refreshInbox(){
+  if(!me){inbox=[];badge(0);return}
+  const {data,error}=await sb.from("inbox").select("*").order("last_message_at",{ascending:false});
+  if(error){console.warn("Inbox:",error.message);return}
+  inbox=data||[];badge(inbox.reduce((n,c)=>n+Number(c.unread_count||0),0));
+  if(!convo)drawInbox();
+}
+function drawInbox(){
+  $("#inbox").innerHTML=inbox.length?inbox.map(c=>`<button class="convo" data-id="${esc(c.conversation_id)}" data-title="${esc(c.listing_title||"Chat")}"><div class="av">🎓</div><div class="t"><b>${esc(c.listing_title||"Student chat")}</b><span>${c.last_message?(c.last_sender_id===me.id?"You: ":"")+esc(c.last_message):"No messages yet"}</span></div><div><small>${when(c.last_message_at)}</small>${c.unread_count>0?`<br><span class="dot">${c.unread_count}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>No chats yet</b>Tap Message on any listing to start one.</div>`;
+}
+$("#inbox").onclick=e=>{const c=e.target.closest(".convo");if(c)openThread(c.dataset.id,c.dataset.title)};
+function openMessages(){if(!me){toast("Sign in to see your messages.");return openAuth()}convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";drawInbox();show("#msgDlg");refreshInbox()}
+$("#msgBtn").onclick=openMessages;$("#dMsg").onclick=openMessages;$("#msgDlg").addEventListener("close",()=>{convo=null});
+$("#backBtn").onclick=()=>{convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";refreshInbox().then(drawInbox)};
+function addMsg(m){
+  if(seen.has(m.id))return;seen.add(m.id);
+  const el=document.createElement("div"),c=$("#chat");el.className="msg"+(m.sender_id===me.id?" me":"");
+  el.innerHTML=`${esc(m.body)}<small>${when(m.created_at)}</small>`;c.append(el);c.scrollTop=c.scrollHeight;
+}
+async function openThread(id,title){
+  convo={id,title};seen=new Set();$("#inboxV").hidden=true;$("#threadV").hidden=false;$("#msgTitle").textContent=title;$("#chat").innerHTML="";
+  const {data,error}=await sb.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",id).order("created_at").limit(200);
+  if(error)return toast("Could not load messages: "+error.message,"err");
+  if(!data.length)$("#chat").innerHTML='<div class="meta" style="margin:auto">Say hello to start the chat.</div>';
+  else data.forEach(addMsg);
+  await sb.rpc("mark_conversation_read",{p_conversation_id:id});refreshInbox();$("#msgText").focus();
+}
+$("#sendForm").onsubmit=async e=>{
+  e.preventDefault();const t=$("#msgText"),body=t.value.trim();if(!body||!convo)return;
+  const b=$("#sendGo");busy(b,true);
+  const {data,error}=await sb.from("messages").insert({conversation_id:convo.id,sender_id:me.id,body}).select().single();
+  busy(b,false);
+  if(error)return toast("Message not sent: "+error.message,"err");
+  if($("#chat .meta"))$("#chat").innerHTML="";t.value="";addMsg(data);
+};
+$("#msgText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("#sendForm").requestSubmit()}});
+function listen(){
+  if(chan){sb.removeChannel(chan);chan=null}if(!me)return;
+  chan=sb.channel("biz-messages").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>{
+    const m=p.new;
+    if(convo&&m.conversation_id===convo.id){if($("#chat .meta"))$("#chat").innerHTML="";addMsg(m);if(m.sender_id!==me.id)sb.rpc("mark_conversation_read",{p_conversation_id:convo.id})}
+    else if(m.sender_id!==me.id)toast("You have a new message.");
+    refreshInbox();
+  }).subscribe();
+}
+async function enquire(item){
+  if(!item)return;
+  if(!me){toast("Sign in to message the seller.");return openAuth()}
+  if(!item.seller_id)return toast("This listing cannot be messaged.");
+  if(item.seller_id===me.id)return toast("This is your own listing.");
+  const {data,error}=await sb.rpc("start_conversation",{other_user:item.seller_id,p_listing_id:String(item.id),p_listing_title:item.name});
+  if(error)return toast("Could not start the chat: "+error.message,"err");
+  show("#msgDlg");openThread(data,item.name);
+}
+$("#dHome").onclick=()=>scrollTo({top:0});
+
+/* ---------- friendly banner ---------- */
+function hello(){
+  const n=me?.user_metadata?.full_name||me?.email||"";
+  $("#hello").innerHTML=me?`<span>Hi, <b>${esc(n)}</b>. You can sell, message sellers and save items.</span>`:`<span>Sign in to sell, message sellers and save items.</span><button class="btn pri" id="helloBtn" style="padding:6px 14px">Sign in</button>`;
+}
+$("#hello").onclick=e=>{if(e.target.id==="helloBtn")openAuth()};
+
+/* ---------- reports ---------- */
+function report(t){if(!me){toast("Sign in to report a problem.");return openAuth()}repTarget=t;show("#repDlg")}
+$("#repChat").onclick=()=>{if(!convo)return;const c=inbox.find(x=>x.conversation_id===convo.id);report({conversation_id:convo.id,reported_user:c?.other_user||null})};
+$("#repForm").onsubmit=async e=>{
+  e.preventDefault();const b=$("#repGo");busy(b,true,"Sending…");
+  const {error}=await sb.from("reports").insert({reporter_id:me.id,reason:$("#repWhy").value,details:$("#repNote").value.trim()||null,...repTarget});
+  busy(b,false,"Send report");
+  if(error)return toast("Could not send the report: "+error.message,"err");
+  $("#repForm").reset();$("#repDlg").close();toast("Thank you. The admin will review your report.");
+};
+
+/* ---------- admin ---------- */
+const short=id=>id?String(id).slice(0,8):"unknown";
+async function checkAdmin(){isAdmin=false;if(me){const {data}=await sb.rpc("is_admin");isAdmin=data===true}$("#adminBtn").hidden=!isAdmin;adminCount()}
+async function adminCount(){
+  const el=$("#adminDot");if(!isAdmin){el.hidden=true;document.title="BIZ Link | Machakos University marketplace";return}
+  const [a,b]=await Promise.all([sb.from("listings").select("id",{count:"exact",head:true}).eq("status","pending"),sb.from("reports").select("id",{count:"exact",head:true}).eq("status","open")]);
+  const n=(a.count||0)+(b.count||0);el.textContent=n>99?"99+":n;el.hidden=!n;
+  document.title=(n?`(${n}) `:"")+"BIZ Link | Machakos University marketplace";
+}
+setInterval(adminCount,60000);
+$("#adminBtn").onclick=()=>{show("#adminDlg");adminDraw()};
+$("#adminSeg").onclick=e=>{const a=e.target.dataset.a;if(a){adminTab=a;$$("#adminSeg button").forEach(b=>b.classList.toggle("on",b===e.target));adminDraw()}};
+async function adminDraw(){
+  const box=$("#adminBody");box.innerHTML='<p class="meta">Loading…</p>';
+  if(adminTab==="pending"){
+    const {data,error}=await sb.from("listings").select("*").eq("status","pending").order("created_at");
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}, ${esc(x.category)}, ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri" data-ok="${esc(x.id)}">Approve</button><button class="btn" data-no="${esc(x.id)}">Reject</button></div></div>`).join(""):'<p class="meta">No listings are waiting for approval.</p>';
+  }else if(adminTab==="reports"){
+    const {data,error}=await sb.from("reports").select("*").eq("status","open").order("created_at",{ascending:false});
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    const ids=[...new Set(data.map(r=>r.listing_id).filter(Boolean))],names={};
+    if(ids.length){const {data:ls}=await sb.from("listings").select("id,title").in("id",ids);(ls||[]).forEach(l=>names[l.id]=l.title)}
+    data.forEach(r=>repMap[r.id]=r);
+    box.innerHTML=data.length?data.map(r=>`<div class="ai"><b>${esc(r.reason.replace("_"," "))}</b><div class="meta">${r.listing_id?"Listing: "+esc(names[r.listing_id]||r.listing_id):"Chat report"}. Student ${short(r.reported_user)}</div><div class="meta">${esc(r.details||"")}</div><div id="chat-${r.id}"></div><div class="row wrap">${r.listing_id?`<button class="btn" data-rl="${r.id}">Remove listing</button>`:""}${r.reported_user?`<button class="btn" data-ban="${r.id}">Ban student</button>`:""}${r.conversation_id?`<button class="btn" data-read="${r.id}">Read chat</button>`:""}<button class="btn" data-dis="${r.id}">Dismiss</button></div></div>`).join(""):'<p class="meta">No open reports.</p>';
+  }else{
+    const {data,error}=await sb.from("banned_users").select("*").order("banned_at",{ascending:false});
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    box.innerHTML=data.length?data.map(u=>`<div class="ai"><b>Student ${short(u.user_id)}</b><div class="meta">${esc(u.reason||"No reason given")}</div><div class="row"><button class="btn" data-unban="${u.user_id}">Unban</button></div></div>`).join(""):'<p class="meta">Nobody is banned.</p>';
+  }
+}
+$("#adminBody").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
+  const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
+  if(d.ok||d.no){({error:err}=await sb.from("listings").update({status:d.ok?"active":"rejected"}).eq("id",d.ok||d.no))}
+  else if(d.rl){const r=repMap[d.rl];({error:err}=await sb.from("listings").update({status:"rejected"}).eq("id",r.listing_id));if(!err)await done(r.id,"resolved")}
+  else if(d.ban){if(!confirm("Ban this student and hide their listings?"))return;const r=repMap[d.ban];({error:err}=await sb.rpc("ban_user",{target:r.reported_user,why:r.reason}));if(!err)await done(r.id,"resolved")}
+  else if(d.read){
+    const r=repMap[d.read],{data,error}=await sb.from("messages").select("sender_id,body").eq("conversation_id",r.conversation_id).order("created_at").limit(100);
+    $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}</div>`).join("")||"No messages.");return}
+  else if(d.dis){({error:err}=await done(d.dis,"dismissed"))}
+  else if(d.unban){({error:err}=await sb.rpc("unban_user",{target:d.unban}))}
+  else return;
+  if(err)return toast(err.message,"err");
+  toast("Done.");adminDraw();loadListings();adminCount();
+};
+
+/* ---------- forgot password ---------- */
+$("#forgot").onclick=async()=>{
+  const email=$("#email").value.trim();
+  if(!email)return toast("Type your email above first, then tap Forgot your password.");
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)return toast(error.message,"err");
+  toast("If that email has an account, a reset link is on its way. Check your inbox and spam folder.");
+};
+$("#newPwForm").onsubmit=async e=>{
+  e.preventDefault();
+  if($("#newPw").value!==$("#newPw2").value)return toast("The two passwords do not match.","err");
+  const btn=$("#newPwGo");busy(btn,true,"Saving…");
+  const {error}=await sb.auth.updateUser({password:$("#newPw").value});
+  busy(btn,false,"Save new password");
+  if(error)return toast(error.message,"err");
+  $("#newPwForm").reset();$("#newPwDlg").close();toast("Password changed. You are signed in.");
+};
+
+tabs();loadListings();
+</script>
+</body>
+</html>
