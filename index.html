@@ -81,6 +81,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .big{width:100%;max-height:55vh;object-fit:contain;background:var(--s2);border-radius:14px;display:block}
 .thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}.thumbs img{width:64px;height:64px;flex:none;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer}.thumbs img.on{border-color:var(--brand)}
 .noimg{height:160px;display:grid;place-items:center;font-size:64px;background:var(--s2);border-radius:14px}
+.legal h3{margin:16px 0 4px;font-size:15px}.legal p,.legal li{font-size:14px;color:var(--mute);margin:4px 0}.legal ul{padding-left:20px;margin:4px 0}
+a[data-legal]{color:var(--brand);font-weight:700}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -116,7 +118,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   </section>
   <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of students at Machakos University. Featured spots are available.</p></div>
     <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a></div></section>
-  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.</footer>
+  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a></footer>
 </div>
 
 <nav class="dock" aria-label="Quick navigation">
@@ -133,7 +135,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <div class="f"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
     <div class="f"><label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
     <button type="button" class="rep" id="forgot">Forgot your password?</button>
-    <div id="termsF" hidden><label class="chk"><input type="checkbox" id="terms"><span>I agree to the BIZ Link rules: no scams, no fake or banned items, and I will respect other students. Accounts that break these rules can be removed.</span></label></div>
+    <div id="termsF" hidden><label class="chk"><input type="checkbox" id="terms"><span>I agree to the <a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a>, including no scams, no fake or banned items and respect for other students.</span></label></div>
     <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="authGo" type="submit">Continue</button></div>
   </form></div></dialog>
 
@@ -160,6 +162,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
   </div></div></dialog>
 
+<dialog id="legalDlg"><div class="mh"><h2 id="legalTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb legal" id="legalBody"></div></dialog>
+
+<dialog id="mineDlg"><div class="mh"><h2>My listings</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb" id="mineBody"></div></dialog>
+
 <dialog id="itemDlg"><div class="mh"><h2 id="itTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb" id="itBody"></div></dialog>
 
 <dialog id="newPwDlg"><div class="mh"><h2>Choose a new password</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="newPwForm">
@@ -168,7 +174,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
 
 <dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
-  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button></div>
+  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button></div>
   <div id="adminBody"></div></div></dialog>
 
 <dialog id="repDlg"><div class="mh"><h2>Report a problem</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="repForm">
@@ -190,6 +196,7 @@ const EMOJI={"Books & academic":"📚",Electronics:"🎧","Clothes & shoes":"�
 CATS.All=[...new Set(Object.values(CATS).flat())];
 const LABEL={All:"Recently listed",Products:"Recently listed",Services:"Student services",Businesses:"Student businesses"};
 const TABNAME={All:"All",Products:"Products",Services:"Student services",Businesses:"Student businesses"};
+const STATUS={pending:"Waiting for approval",active:"Live",sold:"Sold",rejected:"Not approved",archived:"Removed"};
 const TYPES={product:"Products",service:"Services",business:"Businesses"},TYPEVAL={Products:"product",Services:"service",Businesses:"business"};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -208,31 +215,50 @@ theme(store.get("biz_theme",matchMedia("(prefers-color-scheme:dark)").matches?"d
 $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
-let isAdmin=false,adminTab="pending",repTarget=null,loaded=false;const repMap={};
+let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;const repMap={},PAGE=24,nameCache={};
+const nameOf=id=>nameCache[id]||"Student";
+async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
 const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
-async function loadListings(){
-  $("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
-  const {data,error}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
+async function loadListings(append){
+  if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
+  else if($("#moreBtn"))$("#moreBtn").disabled=true;
+  const from=append?listings.length:0;
+  let qy=sb.from("listings").select("*").order("created_at",{ascending:false}).range(from,from+PAGE-1);
+  qy=qy.or(me?`status.eq.active,owner_id.eq.${me.id}`:"status.eq.active");
+  if(type!=="All")qy=qy.eq(COL.type,TYPEVAL[type]);
+  if(cat!=="All")qy=qy.eq(COL.category,cat);
+  const t=$("#q").value.trim().replace(/[%,()*\\]/g," ").trim();
+  if(t)qy=qy.ilike(COL.title,"%"+t+"%");
+  const {data,error}=await qy;
   if(error){console.warn("Listings could not be loaded:",error.message);toast("Database message: "+error.message,"err")}
-    listings=error?[]:data.map(fromRow).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
-  draw();loaded=true;
+  const rows=(data||[]).map(fromRow);
+  await loadNames(rows.map(r=>r.seller_id));
+  listings=append?listings.concat(rows):rows;more=rows.length===PAGE;
+  draw();loaded=true;notifyStatus();
+}
+function notifyStatus(){
+  if(!me)return;const key="biz_status_"+me.id,prev=store.get(key,{}),now={};
+  listings.filter(x=>x.seller_id===me.id).forEach(x=>{now[x.id]=x.status;
+    if(prev[x.id]==="pending"&&x.status==="active")toast("Your listing “"+x.name+"” was approved.");
+    if(prev[x.id]==="pending"&&x.status==="rejected")toast("Your listing “"+x.name+"” was not approved.","err")});
+  store.set(key,{...prev,...now});
 }
 function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class="tab ${t===type?"on":""}" data-t="${t}">${TABNAME[t]}</button>`).join("");$("#chips").innerHTML=["All",...CATS[type]].map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
 function draw(){
-  const q=$("#q").value.trim().toLowerCase();
-  const rows=listings.filter(x=>(type==="All"||x.type===type)&&(!x.status||x.status==="active"||(me&&x.seller_id===me.id))&&(cat==="All"||x.category===cat)&&`${x.name} ${x.details||""} ${x.meet||""} ${x.category}`.toLowerCase().includes(q));
+  const rows=listings;
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join(""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
-$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();draw()}};
-$("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();draw()}};
-let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,150)};$("#goBtn").onclick=()=>{draw();$("#market").scrollIntoView()};
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
+$("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();loadListings()}};
+let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>loadListings(),300)};$("#goBtn").onclick=()=>{loadListings();$("#market").scrollIntoView()};
 $("#grid").onclick=e=>{
   const o=e.target.closest("[data-open]");
   if(o&&!e.target.closest("button"))return openItem(o.dataset.open);
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="emptySell")return sell();
+  if(b.id==="moreBtn")return loadListings(true);
   if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
   if(b.dataset.enq)enquire(listings.find(x=>String(x.id)===b.dataset.enq));
   if(b.dataset.rep){const x=listings.find(y=>String(y.id)===b.dataset.rep);if(x)report({listing_id:String(x.id),reported_user:x.seller_id})}
@@ -272,12 +298,13 @@ $("#sellBtn").onclick=sell;$("#dSell").onclick=sell;
 /* ---------- photos ---------- */
 const BUCKET="listing-photos",MAXP=4;let photos=[];
 const photoUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const thumbUrl=p=>photoUrl(p.replace(/\.jpg$/,"_t.jpg"));
 function drawPick(){$("#pick").innerHTML=photos.map((f,i)=>`<div class="th"><img src="${f.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("")+(photos.length<MAXP?'<button type="button" class="add" id="addPhoto">＋ Add photos</button>':"")}
-async function shrink(file){
-  const bmp=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+async function shrink(file,max=1200,q=.8){
+  const bmp=await createImageBitmap(file),k=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
   c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+  return new Promise(r=>c.toBlob(r,"image/jpeg",q));
 }
 $("#pick").onclick=e=>{
   if(e.target.closest("#addPhoto"))$("#photoIn").click();
@@ -288,7 +315,7 @@ $("#photoIn").onchange=async e=>{
   for(const f of [...e.target.files]){
     if(photos.length>=MAXP){toast("You can add up to 4 photos.");break}
     if(!f.type.startsWith("image/"))continue;
-    try{const blob=await shrink(f);photos.push({blob,url:URL.createObjectURL(blob)})}catch{toast("That photo could not be read.","err")}
+    try{const blob=await shrink(f),thumb=await shrink(f,400,.7);photos.push({blob,thumb,url:URL.createObjectURL(blob)})}catch{toast("That photo could not be read.","err")}
   }
   e.target.value="";drawPick();
 };
@@ -301,7 +328,7 @@ $("#sellForm").onsubmit=async e=>{
     const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
     const {error:ue}=await sb.storage.from(BUCKET).upload(path,p.blob,{contentType:"image/jpeg"});
     if(ue){busy(b,false,"Publish listing");return toast("Photo upload failed: "+(ue.message||"unknown error"),"err")}
-    paths.push(path);
+    await sb.storage.from(BUCKET).upload(path.replace(/\.jpg$/,"_t.jpg"),p.thumb,{contentType:"image/jpeg"});paths.push(path);
   }
   if(paths.length)row.image_paths=paths;
   const {error}=await sb.from("listings").insert(row);
@@ -319,11 +346,11 @@ async function refreshInbox(){
   if(!me){inbox=[];badge(0);return}
   const {data,error}=await sb.from("inbox").select("*").order("last_message_at",{ascending:false});
   if(error){console.warn("Inbox:",error.message);return}
-  inbox=data||[];badge(inbox.reduce((n,c)=>n+Number(c.unread_count||0),0));
+  inbox=data||[];await loadNames(inbox.map(c=>c.other_user));badge(inbox.reduce((n,c)=>n+Number(c.unread_count||0),0));
   if(!convo)drawInbox();
 }
 function drawInbox(){
-  $("#inbox").innerHTML=inbox.length?inbox.map(c=>`<button class="convo" data-id="${esc(c.conversation_id)}" data-title="${esc(c.listing_title||"Chat")}"><div class="av">🎓</div><div class="t"><b>${esc(c.listing_title||"Student chat")}</b><span>${c.last_message?(c.last_sender_id===me.id?"You: ":"")+esc(c.last_message):"No messages yet"}</span></div><div><small>${when(c.last_message_at)}</small>${c.unread_count>0?`<br><span class="dot">${c.unread_count}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>No chats yet</b>Tap Message on any listing to start one.</div>`;
+  $("#inbox").innerHTML=inbox.length?inbox.map(c=>`<button class="convo" data-id="${esc(c.conversation_id)}" data-title="${esc(nameOf(c.other_user)+": "+(c.listing_title||"Chat"))}"><div class="av">🎓</div><div class="t"><b>${esc(nameOf(c.other_user))}</b><span>Re: ${esc(c.listing_title||"a listing")}</span><span>${c.last_message?(c.last_sender_id===me.id?"You: ":"")+esc(c.last_message):"No messages yet"}</span></div><div><small>${when(c.last_message_at)}</small>${c.unread_count>0?`<br><span class="dot">${c.unread_count}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>No chats yet</b>Tap Message on any listing to start one.</div>`;
 }
 $("#inbox").onclick=e=>{const c=e.target.closest(".convo");if(c)openThread(c.dataset.id,c.dataset.title)};
 function openMessages(){if(!me){toast("Sign in to see your messages.");return openAuth()}convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";drawInbox();show("#msgDlg");refreshInbox()}
@@ -367,9 +394,44 @@ async function enquire(item){
   if(item.seller_id===me.id)return toast("This is your own listing.");
   const {data,error}=await sb.rpc("start_conversation",{other_user:item.seller_id,p_listing_id:String(item.id),p_listing_title:item.name});
   if(error)return toast("Could not start the chat: "+error.message,"err");
-  show("#msgDlg");openThread(data,item.name);
+  show("#msgDlg");openThread(data,nameOf(item.seller_id)+": "+item.name);
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
+
+/* ---------- my listings ---------- */
+async function openMine(){
+  show("#mineDlg");const box=$("#mineBody");box.innerHTML='<p class="meta">Loading…</p>';
+  const {data,error}=await sb.from("listings").select("*").eq(COL.seller,me.id).neq("status","archived").order("created_at",{ascending:false});
+  if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+  box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="row wrap">${x.status==="active"||x.status==="pending"?`<button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>';
+}
+$("#mineBody").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(!d.sold&&!d.del)return;
+  if(d.del&&!confirm("Remove this listing?"))return;
+  const {error}=await sb.rpc("set_my_listing_status",{p_id:String(d.sold||d.del),p_status:d.sold?"sold":"archived"});
+  if(error)return toast(error.message,"err");
+  toast(d.sold?"Marked as sold.":"Listing removed.");openMine();loadListings();
+};
+
+/* ---------- terms and privacy ---------- */
+const LEGAL={
+terms:`<p class="meta">Last updated 30 November 2026</p>
+<h3>What BIZ Link is</h3><p>BIZ Link lets students of Machakos University list items and services and message each other. We don’t sell anything, hold your money or deliver goods. Every deal is between the buyer and the seller.</p>
+<h3>Your account</h3><p>Use your real name and keep your password private. One person, one account. You are responsible for what happens on your account.</p>
+<h3>Rules</h3><ul><li>No scams, fake or misleading listings.</li><li>No stolen, illegal or dangerous items.</li><li>No harassment, abuse or spam.</li><li>Don’t share other people’s private details.</li><li>Don’t ask anyone to pay before they have seen the item.</li></ul>
+<h3>Approval and removal</h3><p>New listings are checked by the admin before they go live. The admin may remove listings or suspend accounts that break these rules, with or without warning.</p>
+<h3>Staying safe</h3><p>Meet in public, familiar places on campus. Check the item before you pay. Never send money to someone you haven’t met. Tap Report if something looks wrong.</p>
+<h3>No guarantee</h3><p>BIZ Link is provided as it is. We can’t guarantee any item, seller or buyer, and we’re not responsible for losses from deals between students.</p>
+<h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`,
+privacy:`<p class="meta">Last updated 30 November 2026</p>
+<h3>What we collect</h3><p>Your name, email address and password, the listings and photos you post, your messages and your reports. Your password is handled securely by our database provider, and we can’t read it.</p>
+<h3>Why we collect it</h3><p>To run the marketplace, show your listings, let students message each other, keep the community safe and contact you about your account.</p>
+<h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
+<h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
+<h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
+<h3>Your choices</h3><p>You can ask us to correct or delete your account and data at any time. Contact us below and we will act on it as soon as we can.</p>
+<h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();$("#legalTitle").textContent=a.dataset.legal==="terms"?"Terms of use":"Privacy policy";$("#legalBody").innerHTML=LEGAL[a.dataset.legal];show("#legalDlg")}});
 
 /* ---------- item viewer ---------- */
 function openItem(id){
@@ -377,7 +439,7 @@ function openItem(id){
   $("#itTitle").textContent=x.name;
   const imgs=x.images.map(photoUrl);
   $("#itBody").innerHTML=(imgs.length?`<img class="big" id="bigImg" src="${esc(imgs[0])}" alt="${esc(x.name)}">`+(imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" data-thumb="1" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):`<div class="noimg">${x.emoji}</div>`)
-   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div><p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
+   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
    +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>`
    +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"");
   show("#itemDlg");
@@ -395,9 +457,9 @@ $("#itBody").onclick=e=>{
 /* ---------- friendly banner ---------- */
 function hello(){
   const n=me?.user_metadata?.full_name||me?.email||"";
-  $("#hello").innerHTML=me?`<span>Hi, <b>${esc(n)}</b>. You can sell, message sellers and save items.</span>`:`<span>Sign in to sell, message sellers and save items.</span><button class="btn pri" id="helloBtn" style="padding:6px 14px">Sign in</button>`;
+  $("#hello").innerHTML=me?`<span>Hi, <b>${esc(n)}</b>. You can sell, message sellers and save items.</span><button class="btn" id="mineBtn" style="padding:6px 12px">My listings</button>`:`<span>Sign in to sell, message sellers and save items.</span><button class="btn pri" id="helloBtn" style="padding:6px 14px">Sign in</button>`;
 }
-$("#hello").onclick=e=>{if(e.target.id==="helloBtn")openAuth()};
+$("#hello").onclick=e=>{if(e.target.id==="helloBtn")openAuth();if(e.target.id==="mineBtn")openMine()};
 
 /* ---------- reports ---------- */
 function report(t){if(!me){toast("Sign in to report a problem.");return openAuth()}repTarget=t;show("#repDlg")}
@@ -435,6 +497,10 @@ async function adminDraw(){
     if(ids.length){const {data:ls}=await sb.from("listings").select("id,title").in("id",ids);(ls||[]).forEach(l=>names[l.id]=l.title)}
     data.forEach(r=>repMap[r.id]=r);
     box.innerHTML=data.length?data.map(r=>`<div class="ai"><b>${esc(r.reason.replace("_"," "))}</b><div class="meta">${r.listing_id?"Listing: "+esc(names[r.listing_id]||r.listing_id):"Chat report"}. Student ${short(r.reported_user)}</div><div class="meta">${esc(r.details||"")}</div><div id="chat-${r.id}"></div><div class="row wrap">${r.listing_id?`<button class="btn" data-rl="${r.id}">Remove listing</button>`:""}${r.reported_user?`<button class="btn" data-ban="${r.id}">Ban student</button>`:""}${r.conversation_id?`<button class="btn" data-read="${r.id}">Read chat</button>`:""}<button class="btn" data-dis="${r.id}">Dismiss</button></div></div>`).join(""):'<p class="meta">No open reports.</p>';
+  }else if(adminTab==="stats"){
+    const {data,error}=await sb.rpc("admin_stats");
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    box.innerHTML=[["Students signed up","students"],["New students in the last 7 days","new_students_7d"],["Live listings","active"],["Waiting for approval","pending"],["Items sold","sold"],["Chats started","chats"],["Messages sent","messages"],["Open reports","open_reports"]].map(([t,k])=>`<div class="ai"><div class="meta">${t}</div><b style="font-size:22px">${esc(data[k]??0)}</b></div>`).join("");
   }else{
     const {data,error}=await sb.from("banned_users").select("*").order("banned_at",{ascending:false});
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
