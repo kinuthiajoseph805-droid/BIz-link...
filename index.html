@@ -76,6 +76,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 #hello{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ad{margin:0 0 40px;padding:22px;border-radius:20px;background:var(--s2);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .ad h2{margin:0 0 4px;font-size:20px;letter-spacing:-.4px}.ad p{margin:0;color:var(--mute);max-width:48ch}.ad .btns{display:flex;gap:8px;flex-wrap:wrap}.ad a.btn{text-decoration:none;color:var(--ink)}
+.pic.has{aspect-ratio:4/3;height:auto}.pic[data-open],.cb h3[data-open]{cursor:pointer}
+.pic em.cnt{top:auto;left:auto;right:10px;bottom:10px}
+.big{width:100%;max-height:55vh;object-fit:contain;background:var(--s2);border-radius:14px;display:block}
+.thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}.thumbs img{width:64px;height:64px;flex:none;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer}.thumbs img.on{border-color:var(--brand)}
+.noimg{height:160px;display:grid;place-items:center;font-size:64px;background:var(--s2);border-radius:14px}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -139,6 +144,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <div class="f"><label for="iType">Type</label><select id="iType"><option value="Products">Product</option><option value="Services">Service</option><option value="Businesses">Business</option></select></div></div>
     <div class="two"><div class="f"><label for="iCat">Category</label><select id="iCat"></select></div>
     <div class="f" id="condF"><label for="iCond">Condition</label><select id="iCond"><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option></select></div></div>
+    <label class="chk" style="margin:0 0 12px"><input type="checkbox" id="iNeg"><span>The price is negotiable</span></label>
     <div class="f"><label for="iMeet">Where can buyers meet you?</label><input id="iMeet" required placeholder="e.g. Main gate or Hostel B"></div>
     <div class="f"><label for="iDesc">Details</label><textarea id="iDesc" rows="3" maxlength="300" placeholder="Condition, what is included, when you are free"></textarea></div>
     <div class="f"><label>Photos (up to 4)</label><div class="pick" id="pick"><button type="button" class="add" id="addPhoto">＋ Add photos</button></div><input id="photoIn" type="file" accept="image/*" multiple hidden></div>
@@ -153,6 +159,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <div class="chat" id="chat" aria-live="polite"></div>
     <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
   </div></div></dialog>
+
+<dialog id="itemDlg"><div class="mh"><h2 id="itTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb" id="itBody"></div></dialog>
 
 <dialog id="newPwDlg"><div class="mh"><h2>Choose a new password</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="newPwForm">
   <div class="f"><label for="newPw">New password</label><input id="newPw" type="password" required minlength="6" autocomplete="new-password"></div>
@@ -179,8 +187,9 @@ const COL={seller:"owner_id",title:"title",price:"price",type:"listing_type",cat
 
 const CATS={Products:["Books & academic","Electronics","Clothes & shoes","Food & snacks","Beauty","Hostel & furniture","Other"],Services:["Photography","Design & creative","Tutoring","Other"],Businesses:["Food & snacks","Beauty","Clothes & shoes","Electronics","Other"]};
 const EMOJI={"Books & academic":"📚",Electronics:"🎧","Clothes & shoes":"👕","Food & snacks":"🥯",Beauty:"✨","Hostel & furniture":"🪑",Photography:"📸","Design & creative":"🎨",Tutoring:"📝"};
-const LABEL={Products:"Recently listed",Services:"Student services",Businesses:"Student businesses"};
-const TABNAME={Products:"Products",Services:"Student services",Businesses:"Student businesses"};
+CATS.All=[...new Set(Object.values(CATS).flat())];
+const LABEL={All:"Recently listed",Products:"Recently listed",Services:"Student services",Businesses:"Student businesses"};
+const TABNAME={All:"All",Products:"Products",Services:"Student services",Businesses:"Student businesses"};
 const TYPES={product:"Products",service:"Services",business:"Businesses"},TYPEVAL={Products:"product",Services:"service",Businesses:"business"};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -200,11 +209,11 @@ $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
 let isAdmin=false,adminTab="pending",repTarget=null,loaded=false;const repMap={};
-let listings=[],type="Products",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
-const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
+let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
 async function loadListings(){
   $("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
-  const {data,error}=await sb.from("listings").select("*").limit(80);
+  const {data,error}=await sb.from("listings").select("*").order("created_at",{ascending:false}).limit(200);
   if(error){console.warn("Listings could not be loaded:",error.message);toast("Database message: "+error.message,"err")}
     listings=error?[]:data.map(fromRow).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
   draw();loaded=true;
@@ -212,14 +221,16 @@ async function loadListings(){
 function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class="tab ${t===type?"on":""}" data-t="${t}">${TABNAME[t]}</button>`).join("");$("#chips").innerHTML=["All",...CATS[type]].map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
 function draw(){
   const q=$("#q").value.trim().toLowerCase();
-  const rows=listings.filter(x=>x.type===type&&(!x.status||x.status==="active"||(me&&x.seller_id===me.id))&&(cat==="All"||x.category===cat)&&`${x.name} ${x.details||""} ${x.meet||""} ${x.category}`.toLowerCase().includes(q));
+  const rows=listings.filter(x=>(type==="All"||x.type===type)&&(!x.status||x.status==="active"||(me&&x.seller_id===me.id))&&(cat==="All"||x.category===cat)&&`${x.name} ${x.details||""} ${x.meet||""} ${x.category}`.toLowerCase().includes(q));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3>${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join(""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join(""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();draw()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();draw()}};
 let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,150)};$("#goBtn").onclick=()=>{draw();$("#market").scrollIntoView()};
 $("#grid").onclick=e=>{
+  const o=e.target.closest("[data-open]");
+  if(o&&!e.target.closest("button"))return openItem(o.dataset.open);
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="emptySell")return sell();
   if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
@@ -283,7 +294,7 @@ $("#photoIn").onchange=async e=>{
 };
 $("#sellForm").onsubmit=async e=>{
   e.preventDefault();const b=$("#sellGo");busy(b,true,"Publishing…");
-  const row={[COL.seller]:me.id,[COL.title]:$("#iName").value.trim(),[COL.price]:Number($("#iPrice").value),[COL.type]:TYPEVAL[$("#iType").value],[COL.category]:$("#iCat").value,[COL.meet]:$("#iMeet").value.trim(),[COL.details]:$("#iDesc").value.trim()};
+  const row={[COL.seller]:me.id,[COL.title]:$("#iName").value.trim(),[COL.price]:Number($("#iPrice").value),[COL.type]:TYPEVAL[$("#iType").value],[COL.category]:$("#iCat").value,[COL.meet]:$("#iMeet").value.trim(),[COL.details]:$("#iDesc").value.trim(),is_negotiable:$("#iNeg").checked};
   if($("#iType").value==="Products")row[COL.condition]=$("#iCond").value;
   const paths=[];
   for(const p of photos){
@@ -359,6 +370,27 @@ async function enquire(item){
   show("#msgDlg");openThread(data,item.name);
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
+
+/* ---------- item viewer ---------- */
+function openItem(id){
+  const x=listings.find(y=>String(y.id)===String(id));if(!x)return;
+  $("#itTitle").textContent=x.name;
+  const imgs=x.images.map(photoUrl);
+  $("#itBody").innerHTML=(imgs.length?`<img class="big" id="bigImg" src="${esc(imgs[0])}" alt="${esc(x.name)}">`+(imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" data-thumb="1" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):`<div class="noimg">${x.emoji}</div>`)
+   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div><p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
+   +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>`
+   +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"");
+  show("#itemDlg");
+}
+$("#itBody").onclick=e=>{
+  const t=e.target.closest("[data-thumb]");
+  if(t){$("#bigImg").src=t.src;$$("#itBody .thumbs img").forEach(i=>i.classList.toggle("on",i===t));return}
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  const x=listings.find(y=>String(y.id)===(d.enq2||d.save2||d.rep2));if(!x)return;
+  if(d.enq2){$("#itemDlg").close();enquire(x)}
+  else if(d.save2){const k=String(x.id);saved.has(k)?saved.delete(k):saved.add(k);store.set("biz_saved",[...saved]);b.textContent=saved.has(k)?"♥ Saved":"♡ Save";draw()}
+  else if(d.rep2){$("#itemDlg").close();report({listing_id:String(x.id),reported_user:x.seller_id})}
+};
 
 /* ---------- friendly banner ---------- */
 function hello(){
