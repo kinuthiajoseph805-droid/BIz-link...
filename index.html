@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a7a4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BIZ Link">
 <meta name="description" content="BIZ Link is the student marketplace for Machakos University.">
 <title>BIZ Link | Machakos University marketplace</title>
 <style>
@@ -83,6 +89,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .noimg{height:160px;display:grid;place-items:center;font-size:64px;background:var(--s2);border-radius:14px}
 .legal h3{margin:16px 0 4px;font-size:15px}.legal p,.legal li{font-size:14px;color:var(--mute);margin:4px 0}.legal ul{padding-left:20px;margin:4px 0}
 a[data-legal]{color:var(--brand);font-weight:700}
+.inst{display:flex;align-items:center;gap:8px}.inst[hidden]{display:none}.inst span{flex:1}
+.card.feat{border-color:var(--sun);box-shadow:0 0 0 2px color-mix(in srgb,var(--sun) 55%,transparent)}
+.pic em.ft{left:auto;right:10px;top:10px;background:var(--sun);color:#143626}
+#adStrip{margin:12px 0 4px}#adStrip[hidden]{display:none}
+.adc{display:none;position:relative;border-radius:18px;overflow:hidden;background:var(--s2);border:1px solid var(--line)}.adc.on{display:block}
+.adc a{display:block;color:inherit;text-decoration:none}.adc img{width:100%;aspect-ratio:16/6;object-fit:cover;display:block}
+.adc .tx{padding:12px 14px}.adc .tx b{display:block;font-size:16px}.adc .tx span{color:var(--mute);font-size:13px}
+.adc .sp{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--brand)}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -110,14 +125,16 @@ a[data-legal]{color:var(--brand);font-weight:700}
     <label class="search"><input id="q" type="search" placeholder="Search products, services or businesses" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search</button></label>
   </section>
   <section id="market">
+    <div id="adStrip" hidden></div>
     <div class="tabs" id="tabs"></div>
     <div class="tabs" id="chips"></div>
     <div class="bar"><span id="label"></span><span id="count"></span></div>
+    <div class="note inst" id="installNote" hidden><span id="installMsg"></span><button class="btn pri" id="installGo" style="padding:6px 14px" hidden>Install</button><button class="btn" id="installX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
     <div class="note" id="hello"></div>
     <main class="grid" id="grid" aria-live="polite"></main>
   </section>
   <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of students at Machakos University. Featured spots are available.</p></div>
-    <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a></div></section>
+    <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a><button class="btn" id="advOpts" type="button">See options</button></div></section>
   <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a></footer>
 </div>
 
@@ -162,6 +179,12 @@ a[data-legal]{color:var(--brand);font-weight:700}
     <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
   </div></div></dialog>
 
+<dialog id="advDlg"><div class="mh"><h2>Advertise with us</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb legal">
+  <h3>Featured listing</h3><p>Your item sits at the top of the page with a Featured badge for 7, 14 or 30 days. <b id="pFeat"></b></p>
+  <h3>Banner ad</h3><p>Your picture, title and link rotate at the top of the home page, marked Sponsored. Afterwards we send you a report of how many people saw and tapped it. <b id="pBan"></b></p>
+  <h3>Business listing</h3><p>Free. Student businesses can post a listing under Student businesses.</p>
+  <div class="row"><a class="btn pri" style="text-align:center;text-decoration:none" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" style="text-align:center;text-decoration:none;color:var(--ink)" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a></div></div></dialog>
+
 <dialog id="legalDlg"><div class="mh"><h2 id="legalTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb legal" id="legalBody"></div></dialog>
 
 <dialog id="mineDlg"><div class="mh"><h2>My listings</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb" id="mineBody"></div></dialog>
@@ -174,7 +197,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
 
 <dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
-  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button></div>
+  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button><button data-a="promote" type="button">Promote</button></div>
   <div id="adminBody"></div></div></dialog>
 
 <dialog id="repDlg"><div class="mh"><h2>Report a problem</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="repForm">
@@ -215,22 +238,28 @@ theme(store.get("biz_theme",matchMedia("(prefers-color-scheme:dark)").matches?"d
 $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
-let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;const repMap={},PAGE=24,nameCache={};
+let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;const repMap={},adMap={},PAGE=24,nameCache={};
 const nameOf=id=>nameCache[id]||"Student";
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
-const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
 async function loadListings(append){
   if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
   else if($("#moreBtn"))$("#moreBtn").disabled=true;
   const from=append?listings.length:0;
-  let qy=sb.from("listings").select("*").order("created_at",{ascending:false}).range(from,from+PAGE-1);
-  qy=qy.or(me?`status.eq.active,owner_id.eq.${me.id}`:"status.eq.active");
-  if(type!=="All")qy=qy.eq(COL.type,TYPEVAL[type]);
-  if(cat!=="All")qy=qy.eq(COL.category,cat);
   const t=$("#q").value.trim().replace(/[%,()*\\]/g," ").trim();
-  if(t)qy=qy.ilike(COL.title,"%"+t+"%");
-  const {data,error}=await qy;
+  const build=tbl=>{
+    let qy=sb.from(tbl).select("*");
+    if(tbl==="listings_ranked")qy=qy.order("is_featured",{ascending:false});
+    qy=qy.order("created_at",{ascending:false}).range(from,from+PAGE-1);
+    qy=qy.or(me?`status.eq.active,owner_id.eq.${me.id}`:"status.eq.active");
+    if(type!=="All")qy=qy.eq(COL.type,TYPEVAL[type]);
+    if(cat!=="All")qy=qy.eq(COL.category,cat);
+    if(t)qy=qy.ilike(COL.title,"%"+t+"%");
+    return qy;
+  };
+  let {data,error}=await build("listings_ranked");
+  if(error&&/listings_ranked|schema cache/i.test(error.message||""))({data,error}=await build("listings"));
   if(error){console.warn("Listings could not be loaded:",error.message);toast("Database message: "+error.message,"err")}
   const rows=(data||[]).map(fromRow);
   await loadNames(rows.map(r=>r.seller_id));
@@ -248,7 +277,7 @@ function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class=
 function draw(){
   const rows=listings;
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();loadListings()}};
@@ -398,6 +427,82 @@ async function enquire(item){
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
 
+/* ---------- featured listings ---------- */
+async function setFeature(id,days){
+  if(days){
+    const {count}=await sb.from("listings_ranked").select("id",{count:"exact",head:true}).eq("is_featured",true);
+    if((count||0)>=5&&!confirm("There are already "+count+" featured listings. Add another?"))return;
+  }
+  const until=days?new Date(Date.now()+days*864e5).toISOString():null;
+  const {error}=await sb.from("listings").update({featured_until:until}).eq("id",id);
+  if(error)return toast(error.message,"err");
+  toast(days?"Featured for "+days+" days.":"Feature removed.");
+  if($("#itemDlg").open)$("#itemDlg").close();
+  if($("#adminDlg").open)adminDraw();
+  loadListings();
+}
+async function ftList(){
+  const {data,error}=await sb.from("listings_ranked").select("id,title,featured_until").eq("is_featured",true);
+  const el=$("#ftList");if(!el)return;
+  if(error)return el.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+  el.innerHTML=data.length?data.map(l=>`<div class="ai"><b>${esc(l.title)}</b><div class="meta">Until ${new Date(l.featured_until).toLocaleDateString()}</div><div class="row"><button class="btn" data-unft="${esc(l.id)}">Remove feature</button></div></div>`).join(""):'<p class="meta">No featured listings. Open a listing on the main page to feature it.</p>';
+}
+
+/* ---------- banner ads ---------- */
+let ads=[],adIdx=0,adTimer=null;const adSeen=new Set();
+async function loadAds(){
+  const now=new Date().toISOString();
+  const {data}=await sb.from("ads").select("*").eq("active",true).lte("start_at",now).gte("end_at",now).limit(10);
+  ads=data||[];adIdx=0;drawAds();
+}
+function seenAd(i){const a=ads[i];if(!a||isAdmin||adSeen.has(a.id))return;adSeen.add(a.id);sb.rpc("track_ad",{p_id:a.id,p_kind:"view"})}
+function drawAds(){
+  const el=$("#adStrip");clearInterval(adTimer);
+  if(!ads.length){el.hidden=true;el.innerHTML="";return}
+  el.hidden=false;
+  el.innerHTML=ads.map((a,i)=>{
+    const href=/^https?:\/\//i.test(a.link_url||"")?a.link_url:"";
+    const inner=`${a.image_path?`<img src="${esc(photoUrl(a.image_path))}" alt="${esc(a.title)}">`:""}<span class="sp">Sponsored</span><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.body||"")}</span></div>`;
+    return `<div class="adc${i?"":" on"}">${href?`<a href="${esc(href)}" target="_blank" rel="noopener sponsored" data-click="${esc(a.id)}">${inner}</a>`:inner}</div>`;
+  }).join("")+(ads.length>1?`<div class="dots">${ads.map((a,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:"");
+  seenAd(0);
+  if(ads.length>1)adTimer=setInterval(()=>{adIdx=(adIdx+1)%ads.length;$$("#adStrip .adc").forEach((c,i)=>c.classList.toggle("on",i===adIdx));$$("#adStrip .dots i").forEach((c,i)=>c.classList.toggle("on",i===adIdx));seenAd(adIdx)},6000);
+}
+$("#adStrip").onclick=e=>{const l=e.target.closest("[data-click]");if(l&&!isAdmin)sb.rpc("track_ad",{p_id:l.dataset.click,p_kind:"click"})};
+async function adSubmit(e){
+  e.preventDefault();const b=$("#adGo");busy(b,true,"Saving…");
+  let image_path=null;const f=$("#adImg").files[0];
+  if(f){
+    try{
+      const blob=await shrink(f,1200,.8),path=`${me.id}/ad-${Date.now()}.jpg`;
+      const {error:ue}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg"});
+      if(ue)throw ue;image_path=path;
+    }catch(err){busy(b,false,"Publish ad");return toast("Picture upload failed: "+(err.message||"unknown error"),"err")}
+  }
+  let link=$("#adLink").value.trim();
+  if(/^\+?[\d\s-]{9,}$/.test(link)){let n=link.replace(/\D/g,"");if(n.startsWith("0"))n="254"+n.slice(1);link="https://wa.me/"+n}
+  else if(link&&!/^https?:\/\//i.test(link))link="https://"+link;
+  const end=new Date(Date.now()+Number($("#adDays").value)*864e5).toISOString();
+  const {error}=await sb.from("ads").insert({title:$("#adTitle").value.trim(),body:$("#adBody").value.trim()||null,image_path,link_url:link||null,end_at:end,created_by:me.id});
+  busy(b,false,"Publish ad");
+  if(error)return toast("Could not save the ad: "+error.message,"err");
+  toast("The ad is live.");loadAds();adminDraw();
+}
+async function adList(){
+  const {data,error}=await sb.from("ads").select("*").order("created_at",{ascending:false}).limit(20);
+  const el=$("#adList");if(!el)return;
+  if(error)return el.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+  const now=Date.now();
+  el.innerHTML=data.length?data.map(a=>{
+    adMap[a.id]=a;const live=a.active&&new Date(a.start_at)<=now&&new Date(a.end_at)>=now,ctr=a.impressions?Math.round(a.clicks*1000/a.impressions)/10:0;
+    return `<div class="ai"><b>${esc(a.title)}</b><div class="meta">${live?"Live":a.active?"Ended":"Paused"}, until ${new Date(a.end_at).toLocaleDateString()}</div><div class="meta">${a.impressions} views, ${a.clicks} taps (${ctr}%)</div><div class="row wrap"><button class="btn" data-adtog="${esc(a.id)}">${a.active?"Pause":"Resume"}</button><button class="btn" data-adrep="${esc(a.id)}">Copy report</button><button class="btn" data-addel="${esc(a.id)}">Delete</button></div></div>`;
+  }).join(""):'<p class="meta">No ads yet.</p>';
+}
+
+/* ---------- advertising options ---------- */
+const PRICES={featured:"",banner:""}; /* type a price later, for example "KSh 200 per week" */
+$("#advOpts").onclick=()=>{$("#pFeat").textContent=PRICES.featured||"Message us for the price.";$("#pBan").textContent=PRICES.banner||"Message us for the price.";show("#advDlg")};
+
 /* ---------- my listings ---------- */
 async function openMine(){
   show("#mineDlg");const box=$("#mineBody");box.innerHTML='<p class="meta">Loading…</p>';
@@ -421,6 +526,7 @@ terms:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Rules</h3><ul><li>No scams, fake or misleading listings.</li><li>No stolen, illegal or dangerous items.</li><li>No harassment, abuse or spam.</li><li>Don’t share other people’s private details.</li><li>Don’t ask anyone to pay before they have seen the item.</li></ul>
 <h3>Approval and removal</h3><p>New listings are checked by the admin before they go live. The admin may remove listings or suspend accounts that break these rules, with or without warning.</p>
 <h3>Staying safe</h3><p>Meet in public, familiar places on campus. Check the item before you pay. Never send money to someone you haven’t met. Tap Report if something looks wrong.</p>
+<h3>Paid features</h3><p>Featured listings and banner ads are paid placements and are clearly marked. Prices are agreed in advance. Refunds are decided case by case by the admin.</p>
 <h3>No guarantee</h3><p>BIZ Link is provided as it is. We can’t guarantee any item, seller or buyer, and we’re not responsible for losses from deals between students.</p>
 <h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`,
 privacy:`<p class="meta">Last updated 30 November 2026</p>
@@ -441,13 +547,15 @@ function openItem(id){
   $("#itBody").innerHTML=(imgs.length?`<img class="big" id="bigImg" src="${esc(imgs[0])}" alt="${esc(x.name)}">`+(imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" data-thumb="1" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):`<div class="noimg">${x.emoji}</div>`)
    +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
    +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>`
-   +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"");
+   +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"")
+   +(isAdmin&&x.status==="active"?`<div class="meta" style="margin-top:14px">Promote this listing (admin)</div><div class="row wrap">${[7,14,30].map(d=>`<button class="btn" data-ft="${d}" data-ftid="${esc(x.id)}">Feature ${d} days</button>`).join("")}${x.featured?`<button class="btn" data-ft="0" data-ftid="${esc(x.id)}">Remove feature</button>`:""}</div>`:"");
   show("#itemDlg");
 }
 $("#itBody").onclick=e=>{
   const t=e.target.closest("[data-thumb]");
   if(t){$("#bigImg").src=t.src;$$("#itBody .thumbs img").forEach(i=>i.classList.toggle("on",i===t));return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.ft!==undefined){setFeature(d.ftid,Number(d.ft));return}
   const x=listings.find(y=>String(y.id)===(d.enq2||d.save2||d.rep2));if(!x)return;
   if(d.enq2){$("#itemDlg").close();enquire(x)}
   else if(d.save2){const k=String(x.id);saved.has(k)?saved.delete(k):saved.add(k);store.set("biz_saved",[...saved]);b.textContent=saved.has(k)?"♥ Saved":"♡ Save";draw()}
@@ -497,6 +605,19 @@ async function adminDraw(){
     if(ids.length){const {data:ls}=await sb.from("listings").select("id,title").in("id",ids);(ls||[]).forEach(l=>names[l.id]=l.title)}
     data.forEach(r=>repMap[r.id]=r);
     box.innerHTML=data.length?data.map(r=>`<div class="ai"><b>${esc(r.reason.replace("_"," "))}</b><div class="meta">${r.listing_id?"Listing: "+esc(names[r.listing_id]||r.listing_id):"Chat report"}. Student ${short(r.reported_user)}</div><div class="meta">${esc(r.details||"")}</div><div id="chat-${r.id}"></div><div class="row wrap">${r.listing_id?`<button class="btn" data-rl="${r.id}">Remove listing</button>`:""}${r.reported_user?`<button class="btn" data-ban="${r.id}">Ban student</button>`:""}${r.conversation_id?`<button class="btn" data-read="${r.id}">Read chat</button>`:""}<button class="btn" data-dis="${r.id}">Dismiss</button></div></div>`).join(""):'<p class="meta">No open reports.</p>';
+  }else if(adminTab==="promote"){
+    box.innerHTML=`<h3 style="margin:10px 0 4px">New banner ad</h3>
+    <form id="adForm">
+      <div class="f"><label for="adTitle">Title</label><input id="adTitle" required maxlength="80" placeholder="e.g. Campus Bites, fresh lunch daily"></div>
+      <div class="f"><label for="adBody">Short line (optional)</label><input id="adBody" maxlength="160"></div>
+      <div class="f"><label for="adLink">Link or WhatsApp number (optional)</label><input id="adLink" placeholder="0712345678 or https://example.com"></div>
+      <div class="two"><div class="f"><label for="adDays">Runs for</label><select id="adDays"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+      <div class="f"><label for="adImg">Picture (optional)</label><input id="adImg" type="file" accept="image/*"></div></div>
+      <div class="row"><button class="btn pri" id="adGo" type="submit">Publish ad</button></div>
+    </form>
+    <h3 style="margin:16px 0 4px">Ads</h3><div id="adList"></div>
+    <h3 style="margin:16px 0 4px">Featured listings now</h3><div id="ftList"></div>`;
+    $("#adForm").onsubmit=adSubmit;adList();ftList();
   }else if(adminTab==="stats"){
     const {data,error}=await sb.rpc("admin_stats");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -518,6 +639,14 @@ $("#adminBody").onclick=async e=>{
     $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}</div>`).join("")||"No messages.");return}
   else if(d.dis){({error:err}=await done(d.dis,"dismissed"))}
   else if(d.unban){({error:err}=await sb.rpc("unban_user",{target:d.unban}))}
+  else if(d.adtog){const a=adMap[d.adtog];({error:err}=await sb.from("ads").update({active:!a.active}).eq("id",a.id))}
+  else if(d.addel){if(!confirm("Delete this ad?"))return;({error:err}=await sb.from("ads").delete().eq("id",d.addel))}
+  else if(d.unft){await setFeature(d.unft,0);return}
+  else if(d.adrep){
+    const a=adMap[d.adrep],ctr=a.impressions?Math.round(a.clicks*1000/a.impressions)/10:0;
+    const txt=`BIZ Link ad report: "${a.title}"\nRan ${new Date(a.start_at).toLocaleDateString()} to ${new Date(a.end_at).toLocaleDateString()}.\nViews: ${a.impressions}. Taps: ${a.clicks} (${ctr}%).`;
+    try{await navigator.clipboard.writeText(txt);toast("Report copied. Paste it into WhatsApp.")}catch{prompt("Copy this report:",txt)}
+    return}
   else return;
   if(err)return toast(err.message,"err");
   toast("Done.");adminDraw();loadListings();adminCount();
@@ -541,7 +670,18 @@ $("#newPwForm").onsubmit=async e=>{
   $("#newPwForm").reset();$("#newPwDlg").close();toast("Password changed. You are signed in.");
 };
 
-tabs();loadListings();
+/* ---------- installable app ---------- */
+let installEv=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function showInstall(msg,btn){if(standalone||store.get("biz_install_off",false))return;$("#installNote").hidden=false;$("#installMsg").textContent=msg;$("#installGo").hidden=!btn}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;showInstall("Install BIZ Link on your phone for quick access.",true)});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent))showInstall("To install on iPhone, tap the Share button, then Add to Home Screen.",false);
+$("#installGo").onclick=async()=>{if(!installEv)return;installEv.prompt();await installEv.userChoice;installEv=null;$("#installNote").hidden=true};
+$("#installX").onclick=()=>{$("#installNote").hidden=true;store.set("biz_install_off",true)};
+addEventListener("appinstalled",()=>{$("#installNote").hidden=true});
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+tabs();loadListings();loadAds();
 </script>
 </body>
 </html>
