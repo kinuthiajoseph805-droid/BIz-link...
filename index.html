@@ -98,6 +98,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
 .adc .tx{padding:12px 14px}.adc .tx b{display:block;font-size:16px}.adc .tx span{color:var(--mute);font-size:13px}
 .adc .sp{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--brand)}
+.row a.btn{text-align:center;text-decoration:none;color:var(--ink)}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -167,7 +168,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
     <div class="f"><label for="iMeet">Where can buyers meet you?</label><input id="iMeet" required placeholder="e.g. Main gate or Hostel B"></div>
     <div class="f"><label for="iDesc">Details</label><textarea id="iDesc" rows="3" maxlength="300" placeholder="Condition, what is included, when you are free"></textarea></div>
     <div class="f"><label>Photos (up to 4)</label><div class="pick" id="pick"><button type="button" class="add" id="addPhoto">＋ Add photos</button></div><input id="photoIn" type="file" accept="image/*" multiple hidden></div>
-    <div class="note">Buyers contact you through BIZ Link messages, so your phone number stays private. The admin checks each new listing before it goes live.</div>
+    <div class="note">Buyers contact you through BIZ Link messages, so your phone number stays private unless you choose to share it under My listings. The admin checks each new listing before it goes live.</div>
     <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="sellGo" type="submit">Publish listing</button></div>
   </form></div></dialog>
 
@@ -504,14 +505,23 @@ const PRICES={featured:"",banner:""}; /* type a price later, for example "KSh 20
 $("#advOpts").onclick=()=>{$("#pFeat").textContent=PRICES.featured||"Message us for the price.";$("#pBan").textContent=PRICES.banner||"Message us for the price.";show("#advDlg")};
 
 /* ---------- my listings ---------- */
+const normPhone=v=>{let n=String(v).replace(/\D/g,"");if(n.startsWith("0")&&n.length===10)n="254"+n.slice(1);else if(n.length===9&&/^[17]/.test(n))n="254"+n;return /^254[17]\d{8}$/.test(n)?n:null};
 async function openMine(){
   show("#mineDlg");const box=$("#mineBody");box.innerHTML='<p class="meta">Loading…</p>';
+  const ph=await sb.from("student_phones").select("*").eq("user_id",me.id).maybeSingle();
+  const phoneBox=ph.error?"":`<div class="ai"><b>Your contact number</b><div class="meta">Optional. If you share it, signed-in students see Call and WhatsApp buttons on your listings. People who are not signed in never see it.</div><div class="f"><input id="phNum" inputmode="tel" placeholder="0712 345 678" value="${ph.data?esc("0"+ph.data.phone.slice(3)):""}"></div><label class="chk"><input type="checkbox" id="phShow" ${!ph.data||ph.data.show_on_listings?"checked":""}><span>Show Call and WhatsApp buttons on my listings</span></label><div class="row wrap"><button class="btn pri" id="phSave">Save number</button>${ph.data?'<button class="btn" id="phDel">Remove number</button>':""}</div></div>`;
   const {data,error}=await sb.from("listings").select("*").eq(COL.seller,me.id).neq("status","archived").order("created_at",{ascending:false});
   if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
-  box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="row wrap">${x.status==="active"||x.status==="pending"?`<button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>';
+  box.innerHTML=phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="row wrap">${x.status==="active"||x.status==="pending"?`<button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
 }
 $("#mineBody").onclick=async e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(!d.sold&&!d.del)return;
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.id==="phSave"){
+    const n=normPhone($("#phNum").value);if(!n)return toast("Type a Kenyan mobile number, like 0712 345 678.","err");
+    const {error}=await sb.from("student_phones").upsert({user_id:me.id,phone:n,show_on_listings:$("#phShow").checked,updated_at:new Date().toISOString()});
+    if(error)return toast(error.message,"err");toast("Number saved.");openMine();return}
+  if(b.id==="phDel"){const {error}=await sb.from("student_phones").delete().eq("user_id",me.id);if(error)return toast(error.message,"err");toast("Number removed.");openMine();return}
+  if(!d.sold&&!d.del)return;
   if(d.del&&!confirm("Remove this listing?"))return;
   const {error}=await sb.rpc("set_my_listing_status",{p_id:String(d.sold||d.del),p_status:d.sold?"sold":"archived"});
   if(error)return toast(error.message,"err");
@@ -530,9 +540,9 @@ terms:`<p class="meta">Last updated 30 November 2026</p>
 <h3>No guarantee</h3><p>BIZ Link is provided as it is. We can’t guarantee any item, seller or buyer, and we’re not responsible for losses from deals between students.</p>
 <h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`,
 privacy:`<p class="meta">Last updated 30 November 2026</p>
-<h3>What we collect</h3><p>Your name, email address and password, the listings and photos you post, your messages and your reports. Your password is handled securely by our database provider, and we can’t read it.</p>
+<h3>What we collect</h3><p>Your name, email address and password, your phone number if you add one, the listings and photos you post, your messages and your reports. Your password is handled securely by our database provider, and we can’t read it.</p>
 <h3>Why we collect it</h3><p>To run the marketplace, show your listings, let students message each other, keep the community safe and contact you about your account.</p>
-<h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
+<h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>If you add a phone number and choose to share it, other signed-in students can see it on your listings. People who are not signed in never see it. You can remove it at any time.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
 <h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
 <h3>Your choices</h3><p>You can ask us to correct or delete your account and data at any time. Contact us below and we will act on it as soon as we can.</p>
@@ -546,10 +556,15 @@ function openItem(id){
   const imgs=x.images.map(photoUrl);
   $("#itBody").innerHTML=(imgs.length?`<img class="big" id="bigImg" src="${esc(imgs[0])}" alt="${esc(x.name)}">`+(imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" data-thumb="1" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):`<div class="noimg">${x.emoji}</div>`)
    +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
-   +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>`
+   +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div><div class="row" id="phoneRow" style="margin-top:8px"></div>`
    +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"")
    +(isAdmin&&x.status==="active"?`<div class="meta" style="margin-top:14px">Promote this listing (admin)</div><div class="row wrap">${[7,14,30].map(d=>`<button class="btn" data-ft="${d}" data-ftid="${esc(x.id)}">Feature ${d} days</button>`).join("")}${x.featured?`<button class="btn" data-ft="0" data-ftid="${esc(x.id)}">Remove feature</button>`:""}</div>`:"");
   show("#itemDlg");
+  if(me&&x.seller_id&&x.seller_id!==me.id&&x.status==="active")
+    sb.rpc("get_seller_phone",{p_listing_id:String(x.id)}).then(({data})=>{
+      const row=$("#phoneRow");if(!data||!row||!$("#itemDlg").open)return;
+      row.innerHTML=`<a class="btn" href="tel:+${esc(data)}">Call 0${esc(data.slice(3))}</a><a class="btn" href="https://wa.me/${esc(data)}?text=${encodeURIComponent("Hi, I saw your listing on BIZ Link: "+x.name)}" target="_blank" rel="noopener">WhatsApp</a>`;
+    });
 }
 $("#itBody").onclick=e=>{
   const t=e.target.closest("[data-thumb]");
