@@ -177,6 +177,232 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   .acts .btn { font-size:11px; padding:7px 3px; }
 }
 
+
+/* ---------- BIZ Link layout and navigation refresh ---------- */
+/* Tablet: two comfortable columns; desktop: fluid 3–4 column grid. */
+@media (min-width:701px) and (max-width:1024px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  .pic { height:180px; }
+}
+@media (min-width:1025px) {
+  .grid { grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:20px; }
+  .pic { height:170px; }
+  .card:hover { transform:translateY(-4px); }
+}
+
+/* Instagram-style verification: just a small blue tick, no large label. */
+.vbadge {
+  display:inline-grid;
+  place-items:center;
+  width:17px;
+  height:17px;
+  padding:0;
+  margin-left:6px;
+  border-radius:50%;
+  background:#2697f3;
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  line-height:1;
+  vertical-align:2px;
+  box-shadow:0 0 0 2px var(--s);
+}
+.vbadge::before { content:none; }
+
+@media (max-width:700px) {
+  /* One full-width listing per row prevents the cramped two-column phone view. */
+  .wrap { padding-left:14px; padding-right:14px; }
+  .hero { padding:24px 0 12px; }
+  .grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    padding-bottom:116px;
+  }
+  .card { width:100%; border-radius:18px; }
+  .pic { height:clamp(190px,56vw,250px); }
+  .cb { padding:14px 15px 13px; gap:6px; }
+  .cb h3 { font-size:17px; line-height:1.35; overflow-wrap:anywhere; }
+  .price { font-size:19px; }
+  .meta { font-size:13px; overflow-wrap:anywhere; }
+  .desc {
+    display:block;
+    margin:2px 0 7px;
+    font-size:14px;
+    line-height:1.45;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:3;
+    overflow:hidden;
+  }
+  .acts { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:7px; }
+  .acts .btn {
+    flex:1 1 105px;
+    min-width:0;
+    padding:9px 11px;
+    font-size:13px;
+    white-space:nowrap;
+  }
+  .acts .btn[data-like] { flex:0 0 68px; }
+  .rep { margin-top:9px; }
+
+  /* Compact dock: all five tiles have equal dimensions and visible surfaces. */
+  .dock {
+    display:flex;
+    align-items:stretch;
+    justify-content:space-between;
+    gap:6px;
+    left:0;
+    right:0;
+    bottom:0;
+    padding:7px 9px calc(8px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--s) 94%,var(--brand));
+    border-top:1px solid var(--line);
+    box-shadow:0 -5px 18px rgba(0,0,0,.10);
+    backdrop-filter:blur(12px);
+  }
+  .dock button {
+    flex:1 1 0;
+    width:0;
+    min-width:0;
+    min-height:52px;
+    padding:5px 2px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    background:var(--s2);
+    color:var(--mute);
+    font-size:10px;
+    font-weight:750;
+    line-height:1.1;
+    white-space:nowrap;
+    position:relative;
+    transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+  .dock button > span:first-child {
+    width:23px;
+    height:23px;
+    display:grid;
+    place-items:center;
+    margin:0;
+    border-radius:50%;
+    background:color-mix(in srgb,var(--brand) 12%,var(--s));
+    color:var(--brand);
+    font-size:15px;
+    line-height:1;
+  }
+  .dock button.active {
+    background:var(--brand);
+    border-color:var(--brand);
+    color:#fff;
+    box-shadow:0 3px 10px rgba(10,122,75,.2);
+    transform:translateY(-1px);
+  }
+  .dock button.active > span:first-child {
+    background:#ffffff25;
+    color:#fff;
+  }
+  #dSell {
+    min-height:52px;
+    border:1px solid var(--sun);
+    border-radius:13px;
+    background:var(--sun);
+    color:#173a29!important;
+    box-shadow:0 2px 8px rgba(180,130,0,.18);
+  }
+  #dSell > span:first-child {
+    background:#ffffff85;
+    color:#173a29;
+  }
+  #dSell.active { background:#f5bd25; color:#173a29!important; }
+  #dShare { background:var(--s2); color:var(--mute); border:1px solid var(--line); }
+  .dock button:active { transform:scale(.96); }
+  .dock .dot { right:calc(50% - 20px); top:0; }
+  #toasts { bottom:78px; }
+  footer { padding-bottom:100px; }
+}
+@media (max-width:380px) {
+  .wrap { padding-left:11px; padding-right:11px; }
+  .dock { gap:4px; padding-left:6px; padding-right:6px; }
+  .dock button { font-size:9px; min-height:49px; }
+  .dock button > span:first-child { width:21px; height:21px; font-size:14px; }
+  .pic { height:190px; }
+}
+
+
+/* ---------- compact two-column phone layout + lively mini navigation ---------- */
+@media (max-width:700px) {
+  .wrap { padding-left:12px; padding-right:12px; }
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding-bottom:94px;
+  }
+  .card { min-width:0; border-radius:15px; }
+  .pic { height:auto; aspect-ratio:1.12 / 1; min-height:108px; max-height:160px; }
+  .pic em { left:7px; top:7px; max-width:calc(100% - 14px); overflow:hidden; text-overflow:ellipsis; font-size:9px; padding:3px 7px; }
+  .pic em.st { bottom:7px; top:auto; }
+  .cb { min-width:0; padding:9px; gap:4px; }
+  .cb h3 { font-size:13px; line-height:1.25; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:2.5em; overflow-wrap:anywhere; }
+  .price { font-size:15px; line-height:1.25; }
+  .meta { font-size:10px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .desc {
+    display:-webkit-box !important;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    margin:1px 0 3px;
+    font-size:10px;
+    line-height:1.35;
+  }
+  .acts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px; margin-top:5px; }
+  .acts .btn { min-width:0; width:100%; padding:7px 3px; font-size:10px; line-height:1.15; border-radius:9px; white-space:nowrap; }
+  .acts .btn[data-enq] { grid-column:span 2; }
+  .acts .btn[data-like] { grid-column:auto; }
+  .rep { font-size:10px; margin-top:5px; }
+  .vbadge { width:14px; height:14px; font-size:9px; margin-left:4px; vertical-align:1px; }
+
+  .dock {
+    display:flex; align-items:center; justify-content:space-around; gap:5px;
+    padding:6px 9px calc(7px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--s) 92%,var(--brand));
+    border-top:1px solid var(--line); box-shadow:0 -5px 18px rgba(0,0,0,.12);
+    backdrop-filter:blur(14px);
+  }
+  .dock button {
+    flex:1 1 0; width:auto; min-width:0; min-height:45px; padding:4px 2px;
+    border:1px solid transparent; border-radius:12px; background:transparent;
+    color:var(--mute); display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:2px; position:relative; font-size:9px;
+    font-weight:750; line-height:1; transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+  .dock .nav-icon { width:25px; height:23px; display:grid; place-items:center; border-radius:9px; color:inherit; transition:transform .18s ease,background .18s ease; }
+  .dock .nav-icon svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .dock .nav-label { font-size:9px; letter-spacing:.1px; }
+  .dock button.active { color:var(--brand); background:color-mix(in srgb,var(--brand) 11%,var(--s)); border-color:color-mix(in srgb,var(--brand) 18%,var(--line)); box-shadow:0 2px 8px rgba(10,122,75,.10); }
+  .dock button.active .nav-icon { background:color-mix(in srgb,var(--brand) 15%,var(--s)); transform:translateY(-1px); }
+  #dSell { color:#173a29!important; background:var(--sun); border-color:color-mix(in srgb,var(--sun) 75%,var(--line)); box-shadow:0 2px 8px rgba(180,130,0,.18); }
+  #dSell .nav-icon { background:#ffffff75; }
+  #dSell.active { background:#f4bd2b; }
+  .dock button:active { transform:scale(.94); }
+  .dock .dot { right:calc(50% - 20px); top:0; min-width:16px; height:16px; font-size:9px; }
+  #toasts { bottom:70px; }
+  footer { padding-bottom:88px; }
+}
+@media (max-width:360px) {
+  .wrap { padding-left:9px; padding-right:9px; }
+  .grid { gap:8px; }
+  .cb { padding:8px; }
+  .acts .btn { font-size:9px; padding:7px 2px; }
+  .dock { gap:2px; padding-left:6px; padding-right:6px; }
+  .dock button { min-height:43px; }
+  .dock .nav-icon { width:23px; height:21px; }
+  .dock .nav-icon svg { width:16px; height:16px; }
+}
+
 </style>
 </head>
 <body>
@@ -211,11 +437,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 </div>
 
 <nav class="dock" aria-label="Quick navigation">
-  <button id="dHome"><span>⌂</span>Home</button>
-  <button id="dSell"><span>＋</span>Sell</button>
-  <button id="dMsg"><span>✉</span>Chats <span class="dot" id="badge2" hidden></span></button>
-  <button id="dShare"><span>↗</span>Share</button>
-  <button id="dAcct"><span>♙</span>Account</button>
+  <button id="dHome" class="active" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button>
+  <button id="dSell" aria-label="Sell"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-label">Sell</span></button>
+  <button id="dMsg" aria-label="Chats"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><span class="nav-label">Chats</span><span class="dot" id="badge2" hidden></span></button>
+  <button id="dShare" aria-label="Share"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg></span><span class="nav-label">Share</span></button>
+  <button id="dAcct" aria-label="Account"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Account</span></button>
 </nav>
 
 <dialog id="authDlg"><div class="mh"><h2 id="authTitle">Sign in</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
@@ -388,7 +614,7 @@ function draw(){
     const verified=x.seller_id&&verifiedSellers.has(String(x.seller_id));
     const isLiked=liked.has(String(x.id));
     const lc=likeCounts[String(x.id)]||0;
-    return `<article class="card"><div class="pic${x.images?.length?" has":""}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3>${esc(x.name)}${verified?`<span class="vbadge" title="Verified seller">Verified</span>`:""}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts">${canEdit?`<button class="btn pri" data-edit="${esc(x.id)}">Edit</button>`:""}${isAdmin&&x.seller_id?`<button class="btn" data-verify="${esc(x.seller_id)}" data-vname="${esc(x.name)}">${verified?"Unverify":"Verify"}</button>`:""}${!isMine?`<button class="btn pri" data-enq="${esc(x.id)}">Message</button>`:""}<button class="btn ${isLiked?"liked":""}" data-like="${esc(x.id)}" aria-pressed="${isLiked}" title="Like this listing">${isLiked?"♥":"♡"} <span class="like-count">${lc}</span></button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`;
+    return `<article class="card"><div class="pic${x.images?.length?" has":""}">${x.images?.length?`<img src="${esc(photoUrl(x.images[0]))}" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.status&&x.status!=="active"?`<em class="st">${x.status==="pending"?"Waiting for approval":esc(x.status)}</em>`:""}</div><div class="cb"><h3>${esc(x.name)}${verified?`<span class="vbadge" title="Verified seller" aria-label="Verified seller">✓</span>`:""}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts">${canEdit?`<button class="btn pri" data-edit="${esc(x.id)}">Edit</button>`:""}${!isMine?`<button class="btn pri" data-enq="${esc(x.id)}">Message</button>`:""}<button class="btn ${isLiked?"liked":""}" data-like="${esc(x.id)}" aria-pressed="${isLiked}" title="Like this listing">${isLiked?"♥":"♡"} <span class="like-count">${lc}</span></button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`;
   }).join(""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();draw()}};
@@ -549,6 +775,16 @@ async function enquire(item){
   show("#msgDlg");openThread(data,item.name);
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
+// Keep a clear selected state on the compact bottom navigation.
+const dock=document.querySelector(".dock");
+if(dock){
+  $("#dHome").classList.add("active");
+  dock.addEventListener("click",e=>{
+    const b=e.target.closest("button");
+    if(!b)return;
+    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  });
+}
 
 /* ---------- friendly banner ---------- */
 function hello(){
@@ -592,7 +828,7 @@ async function adminDraw(){
   }else if(adminTab==="verified"){
     await loadVerified();
     const list=[...verifiedSellers];
-    box.innerHTML=`<p class="meta" style="margin-bottom:12px">Verified sellers show a green ✓ Verified badge on their listings. You can also verify from any listing card or from pending approvals.</p>
+    box.innerHTML=`<p class="meta" style="margin-bottom:12px">Verified sellers show a small blue check badge on their listings. Manage verification here or from pending approvals.</p>
       <div class="f"><label>Verify a seller by user ID</label><div class="row"><input id="verifyId" placeholder="Paste seller user ID" style="flex:1"><button class="btn pri" type="button" id="verifyGo">Verify</button></div></div>
       ${list.length?list.map(id=>`<div class="ai"><b>Student ${short(id)}</b><div class="meta">${esc(id)}</div><div class="row"><button class="btn" data-verify="${esc(id)}">Remove verification</button></div></div>`).join(""):'<p class="meta">No verified sellers yet.</p>'}`;
     $("#verifyGo")?.addEventListener("click",()=>{
