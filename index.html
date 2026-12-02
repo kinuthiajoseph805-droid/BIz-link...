@@ -99,6 +99,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
 .adc .sp{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--brand)}
 .row a.btn{text-align:center;text-decoration:none;color:var(--ink)}
+.nw{background:var(--sun);color:#143626;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;vertical-align:middle}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -126,6 +127,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
     <label class="search"><input id="q" type="search" placeholder="Search products, services or businesses" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search</button></label>
   </section>
   <section id="market">
+    <div class="note inst" id="newNote" hidden><span id="newMsg"></span><button class="btn" id="newX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
     <div id="adStrip" hidden></div>
     <div class="tabs" id="tabs"></div>
     <div class="tabs" id="chips"></div>
@@ -136,7 +138,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
   </section>
   <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of students at Machakos University. Featured spots are available.</p></div>
     <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a><button class="btn" id="advOpts" type="button">See options</button></div></section>
-  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a></footer>
+  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a id="chanLink" hidden target="_blank" rel="noopener">Join our WhatsApp channel for new listings</a><br><a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a></footer>
 </div>
 
 <nav class="dock" aria-label="Quick navigation">
@@ -241,6 +243,8 @@ $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 /* ---------- listings ---------- */
 let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;const repMap={},adMap={},PAGE=24,nameCache={};
 const nameOf=id=>nameCache[id]||"Student";
+const visitAt=store.get("biz_last_visit",0);store.set("biz_last_visit",Date.now());
+const isNew=x=>visitAt>0&&!!x.created&&Date.parse(x.created)>visitAt&&x.status==="active"&&(!me||x.seller_id!==me.id);
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
 const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
@@ -265,7 +269,7 @@ async function loadListings(append){
   const rows=(data||[]).map(fromRow);
   await loadNames(rows.map(r=>r.seller_id));
   listings=append?listings.concat(rows):rows;more=rows.length===PAGE;
-  draw();loaded=true;notifyStatus();
+  draw();loaded=true;notifyStatus();newBanner(append);
 }
 function notifyStatus(){
   if(!me)return;const key="biz_status_"+me.id,prev=store.get(key,{}),now={};
@@ -278,7 +282,7 @@ function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class=
 function draw(){
   const rows=listings;
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;tabs();loadListings()}};
@@ -711,6 +715,17 @@ $("#newPwForm").onsubmit=async e=>{
   if(error)return toast(error.message,"err");
   $("#newPwForm").reset();$("#newPwDlg").close();toast("Password changed. You are signed in.");
 };
+
+/* ---------- what is new ---------- */
+function newBanner(append){
+  if(append||!visitAt||store.get("biz_new_off_"+visitAt,false))return;
+  const n=listings.filter(isNew).length;if(!n)return;
+  $("#newNote").hidden=false;
+  $("#newMsg").textContent=n>=PAGE?PAGE+" or more new listings since your last visit.":n+" new "+(n===1?"listing":"listings")+" since your last visit.";
+}
+$("#newX").onclick=()=>{$("#newNote").hidden=true;store.set("biz_new_off_"+visitAt,true)};
+const WA_CHANNEL=""; /* paste your WhatsApp channel link between the quotes */
+if(WA_CHANNEL){const a=$("#chanLink");a.href=WA_CHANNEL;a.hidden=false}
 
 /* ---------- installable app ---------- */
 let installEv=null;
