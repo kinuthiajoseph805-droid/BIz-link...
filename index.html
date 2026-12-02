@@ -243,7 +243,7 @@ let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;cons
 const nameOf=id=>nameCache[id]||"Student";
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
-const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
 async function loadListings(append){
   if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
   else if($("#moreBtn"))$("#moreBtn").disabled=true;
@@ -544,6 +544,7 @@ privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Why we collect it</h3><p>To run the marketplace, show your listings, let students message each other, keep the community safe and contact you about your account.</p>
 <h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>If you add a phone number and choose to share it, other signed-in students can see it on your listings. People who are not signed in never see it. You can remove it at any time.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
+<h3>Automated checks</h3><p>New listings may be checked automatically by simple rules, such as the price, the wording and whether there is a photo. These checks never read your messages. A person reviews anything that looks unclear.</p>
 <h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
 <h3>Your choices</h3><p>You can ask us to correct or delete your account and data at any time. Contact us below and we will act on it as soon as we can.</p>
 <h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`};
@@ -612,7 +613,9 @@ async function adminDraw(){
   if(adminTab==="pending"){
     const {data,error}=await sb.from("listings").select("*").eq("status","pending").order("created_at");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
-    box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}, ${esc(x.category)}, ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri" data-ok="${esc(x.id)}">Approve</button><button class="btn" data-no="${esc(x.id)}">Reject</button></div></div>`).join(""):'<p class="meta">No listings are waiting for approval.</p>';
+    box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}, ${esc(x.category)}, ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.aiNote?`<div class="meta"><b>Auto-check:</b> ${esc(x.aiNote)}</div>`:""}${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri" data-ok="${esc(x.id)}">Approve</button><button class="btn" data-no="${esc(x.id)}">Reject</button></div></div>`).join(""):'<p class="meta">No listings are waiting for approval.</p>';
+    const auto=await sb.from("listings").select("*").eq("ai_decision","auto_approved").order("ai_reviewed_at",{ascending:false}).limit(15);
+    if(!auto.error&&auto.data.length)box.innerHTML+=`<h3 style="margin:18px 0 4px">Approved automatically (spot-check)</h3>`+auto.data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="meta">${esc(x.aiNote||"")}</div>${x.status==="active"?`<div class="row"><button class="btn" data-no="${esc(x.id)}">Reject this</button></div>`:""}</div>`).join("");
   }else if(adminTab==="reports"){
     const {data,error}=await sb.from("reports").select("*").eq("status","open").order("created_at",{ascending:false});
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
