@@ -100,6 +100,8 @@ a[data-legal]{color:var(--brand);font-weight:700}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--brand)}
 .row a.btn{text-align:center;text-decoration:none;color:var(--ink)}
 .nw{background:var(--sun);color:#143626;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;vertical-align:middle}
+.msg{cursor:pointer}.msg.gone{opacity:.75;font-style:italic}
+.msg small .tick{margin-left:6px}.msg.me small .tick.seen{color:#bfe9ff;font-weight:700;opacity:1}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:linear-gradient(110deg,#102d22,#153b2b);border-top:1px solid rgba(255,255,255,.08);justify-content:space-between;align-items:center;gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px rgba(0,0,0,.24)}
@@ -192,8 +194,12 @@ a[data-legal]{color:var(--brand);font-weight:700}
   <div id="threadV" hidden>
     <div class="row" style="margin:0"><button class="btn" id="backBtn" type="button">‹ Chats</button><button class="btn" id="repChat" type="button">Report</button><button class="btn" id="delChat" type="button">Delete</button></div>
     <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="note inst" id="editBar" hidden><span>Editing message</span><button class="btn" id="editCancel" type="button" style="padding:6px 10px">Cancel</button></div>
+    <div class="meta" style="margin-bottom:6px">Tap a message to edit or delete it.</div>
     <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
   </div></div></dialog>
+
+<dialog id="msgMenu"><div class="mb"><div class="meta" id="mmText" style="margin:14px 0 12px;word-break:break-word"></div><div class="row wrap" id="mmBtns"></div></div></dialog>
 
 <dialog id="advDlg"><div class="mh"><h2>Advertise with us</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb legal">
   <h3>Featured listing</h3><p>Your item sits at the top of the page with a Featured badge for 7, 14 or 30 days. <b id="pFeat"></b></p>
@@ -429,7 +435,7 @@ $("#sellForm").onsubmit=async e=>{
 };
 
 /* ---------- messaging ---------- */
-let inbox=[],convo=null,chan=null,seen=new Set();
+let inbox=[],convo=null,chan=null,seen=new Set(),hiddenMsgs=new Set(),editingId=null;const msgMap={};
 const when=iso=>{const d=new Date(iso),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})};
 function badge(n){["#badge","#badge2"].forEach(s=>{const el=$(s);el.textContent=n>99?"99+":n;el.hidden=!n})}
 async function refreshInbox(){
@@ -446,29 +452,72 @@ $("#inbox").onclick=e=>{const c=e.target.closest(".convo");if(c)openThread(c.dat
 function openMessages(){if(!me){toast("Sign in to see your messages.");return openAuth()}convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";drawInbox();show("#msgDlg");refreshInbox()}
 $("#msgBtn").onclick=openMessages;$("#dMsg").onclick=openMessages;$("#msgDlg").addEventListener("close",()=>{convo=null});
 $("#backBtn").onclick=()=>{convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";refreshInbox().then(drawInbox)};
-function addMsg(m){
-  if(seen.has(m.id))return;seen.add(m.id);
-  const el=document.createElement("div"),c=$("#chat");el.className="msg"+(m.sender_id===me.id?" me":"");
-  el.innerHTML=`${esc(m.body)}<small>${when(m.created_at)}</small>`;c.append(el);c.scrollTop=c.scrollHeight;
+function otherReadAt(){const c=convo&&inbox.find(x=>x.conversation_id===convo.id);return c&&c.other_last_read_at?Date.parse(c.other_last_read_at):0}
+function tickHtml(m){
+  if(!me||m.sender_id!==me.id||m.deleted_at)return "";
+  const sn=otherReadAt()>=Date.parse(m.created_at);
+  return `<span class="tick${sn?" seen":""}">${sn?"✓✓ Seen":"✓ Sent"}</span>`;
 }
+function drawMsg(m){
+  msgMap[m.id]=m;const chat=$("#chat"),old=chat.querySelector(`[data-mid="${m.id}"]`);
+  if(hiddenMsgs.has(m.id)){if(old)old.remove();return}
+  const el=document.createElement("div");el.className="msg"+(m.sender_id===me.id?" me":"")+(m.deleted_at?" gone":"");el.dataset.mid=m.id;
+  el.innerHTML=(m.deleted_at?"This message was deleted":esc(m.body))+`<small>${when(m.created_at)}${m.edited_at&&!m.deleted_at?" edited":""}${tickHtml(m)}</small>`;
+  if(old)old.replaceWith(el);else{chat.append(el);chat.scrollTop=chat.scrollHeight}
+}
+function addMsg(m){if(seen.has(m.id))return;seen.add(m.id);drawMsg(m)}
+function updateTicks(){if(!convo)return;Object.values(msgMap).filter(m=>m.conversation_id===convo.id&&m.sender_id===me.id&&!hiddenMsgs.has(m.id)).forEach(drawMsg)}
+setInterval(async()=>{if(convo&&$("#msgDlg").open){await refreshInbox();updateTicks()}},8000);
 async function openThread(id,title){
-  convo={id,title};seen=new Set();$("#inboxV").hidden=true;$("#threadV").hidden=false;$("#msgTitle").textContent=title;$("#chat").innerHTML="";
+  convo={id,title};seen=new Set();hiddenMsgs=new Set();cancelEdit();$("#inboxV").hidden=true;$("#threadV").hidden=false;$("#msgTitle").textContent=title;$("#chat").innerHTML="";
   const hid=inbox.find(c=>c.conversation_id===id)?.my_hidden_at;
-  let mq=sb.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",id).order("created_at").limit(200);
-  if(hid)mq=mq.gt("created_at",hid);
-  const {data,error}=await mq;
+  const mk=cols=>{let q=sb.from("messages").select(cols).eq("conversation_id",id).order("created_at").limit(200);if(hid)q=q.gt("created_at",hid);return q};
+  let {data,error}=await mk("id,sender_id,body,created_at,edited_at,deleted_at");
+  if(error&&/edited_at|deleted_at/.test(error.message||""))({data,error}=await mk("id,sender_id,body,created_at"));
   if(error)return toast("Could not load messages: "+error.message,"err");
-  if(!data.length)$("#chat").innerHTML='<div class="meta" style="margin:auto">Say hello to start the chat.</div>';
-  else data.forEach(addMsg);
-  await sb.rpc("mark_conversation_read",{p_conversation_id:id});refreshInbox();$("#msgText").focus();
+  data.forEach(m=>{m.conversation_id=id});
+  if(data.length){const hs=await sb.from("message_hides").select("message_id").in("message_id",data.map(m=>m.id));(hs.data||[]).forEach(h=>hiddenMsgs.add(h.message_id))}
+  const shown=data.filter(m=>!hiddenMsgs.has(m.id));
+  if(!shown.length)$("#chat").innerHTML='<div class="meta" style="margin:auto">Say hello to start the chat.</div>';
+  else shown.forEach(addMsg);
+  await sb.rpc("mark_conversation_read",{p_conversation_id:id});refreshInbox().then(updateTicks);$("#msgText").focus();
 }
+function startEdit(m){editingId=m.id;$("#msgText").value=m.body;$("#editBar").hidden=false;$("#sendGo").textContent="Save";$("#msgText").focus()}
+function cancelEdit(){editingId=null;$("#editBar").hidden=true;$("#sendGo").textContent="Send";$("#msgText").value=""}
+$("#editCancel").onclick=cancelEdit;
 $("#sendForm").onsubmit=async e=>{
   e.preventDefault();const t=$("#msgText"),body=t.value.trim();if(!body||!convo)return;
-  const b=$("#sendGo");busy(b,true);
+  const b=$("#sendGo");
+  if(editingId){
+    const id=editingId;busy(b,true);
+    const {error}=await sb.rpc("edit_message",{p_id:id,p_body:body});
+    busy(b,false);
+    if(error)return toast(error.message,"err");
+    drawMsg({...msgMap[id],body,edited_at:new Date().toISOString()});cancelEdit();return}
+  busy(b,true);
   const {data,error}=await sb.from("messages").insert({conversation_id:convo.id,sender_id:me.id,body}).select().single();
   busy(b,false);
   if(error)return toast("Message not sent: "+error.message,"err");
-  if($("#chat .meta"))$("#chat").innerHTML="";t.value="";addMsg(data);
+  if($("#chat .meta"))$("#chat").innerHTML="";t.value="";data.conversation_id=convo.id;addMsg(data);
+};
+$("#chat").onclick=e=>{const el=e.target.closest(".msg");if(!el)return;const m=msgMap[el.dataset.mid];if(m)openMsgMenu(m)};
+function openMsgMenu(m){
+  const mine=m.sender_id===me.id,age=Date.now()-Date.parse(m.created_at),gone=!!m.deleted_at,btns=[];
+  if(mine&&!gone&&age<15*60e3)btns.push('<button class="btn" data-mm="edit">Edit message</button>');
+  if(mine&&!gone&&age<60*60e3)btns.push('<button class="btn" data-mm="all">Delete for everyone</button>');
+  btns.push('<button class="btn" data-mm="me">Delete for me</button>');
+  $("#mmText").textContent=gone?"This message was deleted.":String(m.body).slice(0,140);
+  $("#mmBtns").innerHTML=btns.join("");$("#msgMenu").dataset.id=m.id;show("#msgMenu");
+}
+$("#mmBtns").onclick=async e=>{
+  const k=e.target.dataset.mm;if(!k)return;const id=$("#msgMenu").dataset.id,m=msgMap[id];$("#msgMenu").close();if(!m)return;
+  if(k==="edit")return startEdit(m);
+  if(k==="me"){const {error}=await sb.rpc("hide_message",{p_id:id});if(error)return toast(error.message,"err");hiddenMsgs.add(id);drawMsg(m);toast("Deleted for you.");return}
+  if(k==="all"){
+    if(!confirm("Delete this message for everyone?"))return;
+    const {error}=await sb.rpc("delete_message_for_all",{p_id:id});if(error)return toast(error.message,"err");
+    drawMsg({...m,deleted_at:new Date().toISOString(),body:"Message deleted"});refreshInbox();
+  }
 };
 $("#msgText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("#sendForm").requestSubmit()}});
 function listen(){
@@ -478,6 +527,8 @@ function listen(){
     if(convo&&m.conversation_id===convo.id){if($("#chat .meta"))$("#chat").innerHTML="";addMsg(m);if(m.sender_id!==me.id)sb.rpc("mark_conversation_read",{p_conversation_id:convo.id})}
     else if(m.sender_id!==me.id)toast("You have a new message.");
     refreshInbox();
+  }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages"},p=>{
+    const m=p.new;if(convo&&m.conversation_id===convo.id){m.conversation_id=convo.id;drawMsg(m)}refreshInbox();
   }).subscribe();
 }
 async function enquire(item){
@@ -691,7 +742,8 @@ privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
 <h3>Automated checks</h3><p>New listings may be checked automatically by simple rules, such as the price, the wording and whether there is a photo. These checks never read your messages. A person reviews anything that looks unclear.</p>
 <h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
-<h3>Deleting chats</h3><p>When you delete a chat, it disappears from your inbox. The other student keeps their copy, and we may keep the messages for a while so that reported chats can be reviewed.</p>
+<h3>Deleting chats and messages</h3><p>When you delete a chat or a message for yourself, it disappears from your view. The other student keeps their copy. If you delete a message for everyone, or edit it, we keep the earlier text for a while so that reported chats can be reviewed.</p>
+<h3>Seen marks</h3><p>When you open a chat, the other student can see that their messages were seen.</p>
 <h3>Your choices</h3><p>You can ask us to correct or delete your account and data at any time. Contact us below and we will act on it as soon as we can.</p>
 <h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`};
 document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();$("#legalTitle").textContent=a.dataset.legal==="terms"?"Terms of use":"Privacy policy";$("#legalBody").innerHTML=LEGAL[a.dataset.legal];show("#legalDlg")}});
@@ -836,8 +888,9 @@ $("#adminBody").onclick=async e=>{
   else if(d.rl){const r=repMap[d.rl];({error:err}=await sb.from("listings").update({status:"rejected"}).eq("id",r.listing_id));if(!err)await done(r.id,"resolved")}
   else if(d.ban){if(!confirm("Ban this student and hide their listings?"))return;const r=repMap[d.ban];({error:err}=await sb.rpc("ban_user",{target:r.reported_user,why:r.reason}));if(!err)await done(r.id,"resolved")}
   else if(d.read){
-    const r=repMap[d.read],{data,error}=await sb.from("messages").select("sender_id,body").eq("conversation_id",r.conversation_id).order("created_at").limit(100);
-    $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}</div>`).join("")||"No messages.");return}
+    const r=repMap[d.read],{data,error}=await sb.from("messages").select("*").eq("conversation_id",r.conversation_id).order("created_at").limit(100);
+    const hist=(await sb.from("message_history").select("*").eq("conversation_id",r.conversation_id)).data||[];
+    $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}${m.deleted_at?" (deleted for everyone)":m.edited_at?" (edited)":""}${hist.filter(h=>h.message_id===m.id).map(h=>`<div class="meta">Earlier ${esc(h.kind)}: ${esc(h.old_body)}</div>`).join("")}</div>`).join("")||"No messages.");return}
   else if(d.dis){({error:err}=await done(d.dis,"dismissed"))}
   else if(d.res){({error:err}=await done(d.res,"resolved"))}
   else if(d.wrm){const r=repMap[d.wrm];({error:err}=await sb.from("wanted_posts").update({status:"closed"}).eq("id",String(r.listing_id).slice(7)));if(!err)await done(r.id,"resolved")}
