@@ -902,7 +902,7 @@ async function enableAlerts(){
     const reg=await navigator.serviceWorker.ready;
     const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(vapidPub)});
     const j=sub.toJSON();
-    const {error}=await sb.from("push_subscriptions").upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+    const {error}=await sb.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
     if(error)throw error;
     store.set("biz_alerts",true);$("#alertNote").hidden=true;toast("Message alerts are on.");
   }catch(err){toast("Could not turn on alerts: "+(err.message||"unknown error"),"err")}
