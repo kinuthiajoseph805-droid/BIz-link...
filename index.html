@@ -138,6 +138,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
     <label class="search"><input id="q" type="search" placeholder="Search products, services or businesses" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search</button></label>
   </section>
   <section id="market">
+    <div class="note inst" id="alertNote" hidden><span>Get an alert on your phone when someone messages you.</span><button class="btn pri" id="alertGo" style="padding:6px 14px">Turn on</button><button class="btn" id="alertX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
     <div class="note inst" id="newNote" hidden><span id="newMsg"></span><button class="btn" id="newX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
     <div id="adStrip" hidden></div>
     <div class="tabs" id="tabs"></div>
@@ -202,6 +203,15 @@ a[data-legal]{color:var(--brand);font-weight:700}
 
 <dialog id="legalDlg"><div class="mh"><h2 id="legalTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb legal" id="legalBody"></div></dialog>
 
+<dialog id="wantDlg"><div class="mh"><h2>Post a request</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="wantForm">
+  <div class="f"><label for="wTitle">What are you looking for?</label><input id="wTitle" required minlength="3" maxlength="80" placeholder="e.g. Scientific calculator"></div>
+  <div class="two"><div class="f"><label for="wBudget">Most you can pay (KSh)</label><input id="wBudget" type="number" min="0" placeholder="Optional"></div>
+  <div class="f"><label for="wCat">Category</label><select id="wCat"></select></div></div>
+  <div class="f"><label for="wMeet">Where can you meet? (optional)</label><input id="wMeet" maxlength="80"></div>
+  <div class="f"><label for="wDesc">Details (optional)</label><textarea id="wDesc" rows="3" maxlength="300"></textarea></div>
+  <div class="note">Requests last 14 days. Please don’t put links or phone numbers in them. Sellers will message you here.</div>
+  <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="wGo" type="submit">Post request</button></div></form></div></dialog>
+
 <dialog id="editDlg"><div class="mh"><h2>Edit listing</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="editForm">
   <div class="f"><label for="eName">Title</label><input id="eName" required maxlength="70"></div>
   <div class="two"><div class="f"><label for="ePrice">Price (KSh)</label><input id="ePrice" type="number" min="0" required></div>
@@ -223,7 +233,7 @@ a[data-legal]{color:var(--brand);font-weight:700}
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
 
 <dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
-  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button><button data-a="promote" type="button">Promote</button></div>
+  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button><button data-a="promote" type="button">Promote</button><button data-a="alerts" type="button">Alerts</button></div>
   <div id="adminBody"></div></div></dialog>
 
 <dialog id="repDlg"><div class="mh"><h2>Report a problem</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="repForm">
@@ -243,8 +253,9 @@ const COL={seller:"owner_id",title:"title",price:"price",type:"listing_type",cat
 const CATS={Products:["Books & academic","Electronics","Clothes & shoes","Food & snacks","Beauty","Hostel & furniture","Other"],Services:["Photography","Design & creative","Tutoring","Other"],Businesses:["Food & snacks","Beauty","Clothes & shoes","Electronics","Other"]};
 const EMOJI={"Books & academic":"📚",Electronics:"🎧","Clothes & shoes":"👕","Food & snacks":"🥯",Beauty:"✨","Hostel & furniture":"🪑",Photography:"📸","Design & creative":"🎨",Tutoring:"📝"};
 CATS.All=[...new Set(Object.values(CATS).flat())];
-const LABEL={All:"Recently listed",Products:"Recently listed",Services:"Student services",Businesses:"Student businesses"};
-const TABNAME={All:"All",Products:"Products",Services:"Student services",Businesses:"Student businesses"};
+CATS.Wanted=CATS.Products;
+const LABEL={All:"Recently listed",Products:"Recently listed",Services:"Student services",Businesses:"Student businesses",Wanted:"What students are looking for"};
+const TABNAME={All:"All",Products:"Products",Services:"Student services",Businesses:"Student businesses",Wanted:"Wanted"};
 const STATUS={pending:"Waiting for approval",active:"Live",sold:"Sold",rejected:"Not approved",archived:"Removed"};
 const TYPES={product:"Products",service:"Services",business:"Businesses"},TYPEVAL={Products:"product",Services:"service",Businesses:"business"};
 
@@ -264,14 +275,17 @@ theme(store.get("biz_theme",matchMedia("(prefers-color-scheme:dark)").matches?"d
 $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
-let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false;const repMap={},adMap={},pendMap={},PAGE=24,nameCache={};
+let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false,wanted=[],vapidPub=null;const repMap={},adMap={},pendMap={},PAGE=24,nameCache={};
 const nameOf=id=>nameCache[id]||"Student";
+const daysLeft=iso=>{const d=Math.max(0,Math.ceil((Date.parse(iso)-Date.now())/864e5));return d+(d===1?" day":" days")};
+const isExpired=x=>x.status==="active"&&!!x.expires&&Date.parse(x.expires)<Date.now();
 const visitAt=store.get("biz_last_visit",0);store.set("biz_last_visit",Date.now());
 const isNew=x=>visitAt>0&&!!x.created&&Date.parse(x.created)>visitAt&&x.status==="active"&&(!me||x.seller_id!==me.id);
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
-const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,expires:r.expires_at,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],emoji:EMOJI[r[COL.category]]||"🛍️"});
 async function loadListings(append){
+  if(type==="Wanted")return loadWanted(append);
   if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
   else if($("#moreBtn"))$("#moreBtn").disabled=true;
   const from=append?listings.length:0;
@@ -298,12 +312,15 @@ function notifyStatus(){
   if(!me)return;const key="biz_status_"+me.id,prev=store.get(key,{}),now={};
   listings.filter(x=>x.seller_id===me.id).forEach(x=>{now[x.id]=x.status;
     if(prev[x.id]==="pending"&&x.status==="active")toast("Your listing “"+x.name+"” was approved.");
-    if(prev[x.id]==="pending"&&x.status==="rejected")toast("Your listing “"+x.name+"” was not approved.","err")});
+    if(prev[x.id]==="pending"&&x.status==="rejected")toast("Your listing “"+x.name+"” was not approved.","err");
+    const left=x.status==="active"&&x.expires?Date.parse(x.expires)-Date.now():null;
+    if(left!==null&&left>0&&left<3*864e5&&!store.get("biz_exp_"+x.id,0)){toast("Your listing “"+x.name+"” expires in "+daysLeft(x.expires)+". Open My listings to renew it.");store.set("biz_exp_"+x.id,1)}});
   store.set(key,{...prev,...now});
 }
 function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class="tab ${t===type?"on":""}" data-t="${t}">${TABNAME[t]}</button>`).join("");$("#chips").innerHTML=["All",...CATS[type]].map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
 function draw(){
-  const rows=listings;
+  if(type==="Wanted")return drawWanted();
+  const rows=listings.filter(x=>!isExpired(x));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
   $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`:x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">📷 ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
@@ -316,6 +333,10 @@ $("#grid").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="emptySell")return sell();
   if(b.id==="moreBtn")return loadListings(true);
+  if(b.id==="wantNew")return openWant();
+  if(b.dataset.whave){const w=wanted.find(x=>String(x.id)===b.dataset.whave);if(w)enquireWanted(w);return}
+  if(b.dataset.wrep){const w=wanted.find(x=>String(x.id)===b.dataset.wrep);if(w)report({listing_id:"wanted:"+w.id,reported_user:w.owner_id});return}
+  if(b.dataset.wfound||b.dataset.wdel){closeWanted(b.dataset.wfound||b.dataset.wdel,b.dataset.wfound?"found":"closed");return}
   if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
   if(b.dataset.enq)enquire(listings.find(x=>String(x.id)===b.dataset.enq));
   if(b.dataset.rep){const x=listings.find(y=>String(y.id)===b.dataset.rep);if(x)report({listing_id:String(x.id),reported_user:x.seller_id})}
@@ -343,7 +364,7 @@ $("#authForm").onsubmit=async e=>{
 };
 async function account(){if(!me)return openAuth();if(confirm("Sign out of BIZ Link?")){await sb.auth.signOut();toast("You have signed out.")}}
 $("#authBtn").onclick=account;$("#dAcct").onclick=account;
-function setSession(s){me=s?.user||null;$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings()},0)}
+function setSession(s){me=s?.user||null;$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings();alertBanner();if(location.hash==="#chats"&&me){history.replaceState(null,"",location.pathname+location.search);openMessages()}},0)}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>show("#newPwDlg"),0);setSession(s)});
 setSession((await sb.auth.getSession()).data.session);
 
@@ -567,11 +588,16 @@ async function openMine(){
   const {data,error}=await sb.from("listings").select("*").eq(COL.seller,me.id).neq("status","archived").order("created_at",{ascending:false});
   if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
   data.forEach(r=>{mineMap[r.id]=fromRow(r)});
-  box.innerHTML=phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="row wrap">${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
+  const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button></div></div>`:"";
+  box.innerHTML=alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
 }
 $("#mineBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.renew){
+    const {error}=await sb.rpc("renew_my_listing",{p_id:String(d.renew)});
+    if(error)return toast(error.message,"err");toast("Renewed for 30 days.");openMine();loadListings();return}
   if(d.edit){openEdit(d.edit);return}
+  if(b.id==="alertTog"){(store.get("biz_alerts",false)&&Notification.permission==="granted"?disableAlerts():enableAlerts()).then(openMine);return}
   if(b.id==="phSave"){
     const n=normPhone($("#phNum").value);if(!n)return toast("Type a Kenyan mobile number, like 0712 345 678.","err");
     const {error}=await sb.from("student_phones").upsert({user_id:me.id,phone:n,show_on_listings:$("#phShow").checked,updated_at:new Date().toISOString()});
@@ -583,6 +609,52 @@ $("#mineBody").onclick=async e=>{
   if(error)return toast(error.message,"err");
   toast(d.sold?"Marked as sold.":"Listing removed.");openMine();loadListings();
 };
+
+/* ---------- wanted board ---------- */
+async function loadWanted(append){
+  if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
+  else if($("#moreBtn"))$("#moreBtn").disabled=true;
+  const from=append?wanted.length:0;
+  let qy=sb.from("wanted_posts").select("*").order("created_at",{ascending:false}).range(from,from+PAGE-1);
+  if(cat!=="All")qy=qy.eq("category",cat);
+  const t=$("#q").value.trim().replace(/[%,()*\\]/g," ").trim();
+  if(t)qy=qy.ilike("title","%"+t+"%");
+  const {data,error}=await qy;
+  if(error)toast("Database message: "+error.message,"err");
+  const rows=data||[];
+  await loadNames(rows.map(r=>r.owner_id));
+  wanted=append?wanted.concat(rows):rows;more=rows.length===PAGE;
+  draw();
+}
+function drawWanted(){
+  const rows=wanted.filter(w=>w.status==="open"&&Date.parse(w.expires_at)>Date.now());
+  $("#label").textContent=LABEL.Wanted;$("#count").textContent=rows.length+(rows.length===1?" request":" requests");
+  $("#grid").innerHTML='<div style="grid-column:1/-1"><button class="btn pri" id="wantNew">＋ Post a request</button></div>'+(rows.length?rows.map(w=>`<article class="card"><div class="pic" style="height:90px;font-size:40px">🙋</div><div class="cb"><h3>${esc(w.title)}</h3><div class="price">${w.max_budget?"Up to "+ksh(w.max_budget):"Open to offers"}</div><div class="meta">${esc([w.category,w.location].filter(Boolean).join(", "))}</div>${w.details?`<p class="desc" style="display:block">${esc(w.details)}</p>`:""}<div class="meta">Asked by ${esc(nameOf(w.owner_id))}. ${daysLeft(w.expires_at)} left</div><div class="acts">${me&&w.owner_id===me.id?`<button class="btn" data-wfound="${esc(w.id)}">Found it</button><button class="btn" data-wdel="${esc(w.id)}">Remove</button>`:`<button class="btn pri" data-whave="${esc(w.id)}">I have this</button>`}</div>${me&&w.owner_id!==me.id?`<button class="rep" data-wrep="${esc(w.id)}">Report</button>`:""}</div></article>`).join(""):'<div class="empty"><b>No requests yet</b>Looking for something? Post a request and sellers will message you.</div>')+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':"");
+}
+function openWant(){
+  if(!me){toast("Sign in to post a request.");return openAuth()}
+  $("#wCat").innerHTML=CATS.Products.map(c=>`<option>${esc(c)}</option>`).join("");show("#wantDlg");
+}
+$("#wantForm").onsubmit=async e=>{
+  e.preventDefault();const b=$("#wGo");busy(b,true,"Posting…");
+  const row={owner_id:me.id,title:$("#wTitle").value.trim(),details:$("#wDesc").value.trim()||null,category:$("#wCat").value,location:$("#wMeet").value.trim()||null,max_budget:$("#wBudget").value?Number($("#wBudget").value):null};
+  const {error}=await sb.from("wanted_posts").insert(row);
+  busy(b,false,"Post request");
+  if(error)return toast(error.message.length>150?"Could not post the request.":error.message,"err");
+  $("#wantForm").reset();$("#wantDlg").close();toast("Your request is posted for 14 days.");loadWanted();
+};
+async function enquireWanted(w){
+  if(!me){toast("Sign in to message the student.");return openAuth()}
+  const {data,error}=await sb.rpc("start_conversation",{other_user:w.owner_id,p_listing_id:"wanted:"+w.id,p_listing_title:"Wanted: "+w.title});
+  if(error)return toast("Could not start the chat: "+error.message,"err");
+  show("#msgDlg");openThread(data,nameOf(w.owner_id)+": Wanted, "+w.title);
+}
+async function closeWanted(id,st){
+  if(st==="closed"&&!confirm("Remove this request?"))return;
+  const {error}=await sb.rpc("set_my_wanted_status",{p_id:String(id),p_status:st});
+  if(error)return toast(error.message,"err");
+  toast(st==="found"?"Great. Marked as found.":"Request removed.");loadWanted();
+}
 
 /* ---------- edit my listing ---------- */
 const mineMap={};let editId=null;
@@ -725,10 +797,10 @@ async function adminDraw(){
   }else if(adminTab==="reports"){
     const {data,error}=await sb.from("reports").select("*").eq("status","open").order("created_at",{ascending:false});
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
-    const ids=[...new Set(data.map(r=>r.listing_id).filter(Boolean))],names={};
+    const ids=[...new Set(data.map(r=>r.listing_id).filter(i=>i&&!String(i).startsWith("wanted:")))],names={};
     if(ids.length){const {data:ls}=await sb.from("listings").select("*").in("id",ids);(ls||[]).forEach(l=>{names[l.id]=l.title;pendMap[l.id]=fromRow(l)})}
     data.forEach(r=>repMap[r.id]=r);
-    box.innerHTML=data.length?data.map(r=>`<div class="ai"><b>${esc(r.reason.replace("_"," "))}</b><div class="meta">${r.listing_id?"Listing: "+esc(names[r.listing_id]||r.listing_id):"Chat report"}. Student ${short(r.reported_user)}</div><div class="meta">${esc(r.details||"")}</div><div id="chat-${r.id}"></div><div class="row wrap">${r.listing_id?`<button class="btn" data-open2="${esc(r.listing_id)}">Open and fix</button><button class="btn" data-rl="${r.id}">Remove listing</button>`:""}${r.reported_user?`<button class="btn" data-ban="${r.id}">Ban student</button>`:""}${r.conversation_id?`<button class="btn" data-read="${r.id}">Read chat</button>`:""}<button class="btn" data-res="${r.id}">Mark done</button><button class="btn" data-dis="${r.id}">Dismiss</button></div></div>`).join(""):'<p class="meta">No open reports.</p>';
+    box.innerHTML=data.length?data.map(r=>`<div class="ai"><b>${esc(r.reason.replace("_"," "))}</b><div class="meta">${r.listing_id?(String(r.listing_id).startsWith("wanted:")?"Wanted request":"Listing: "+esc(names[r.listing_id]||r.listing_id)):"Chat report"}. Student ${short(r.reported_user)}</div><div class="meta">${esc(r.details||"")}</div><div id="chat-${r.id}"></div><div class="row wrap">${r.listing_id&&!String(r.listing_id).startsWith("wanted:")?`<button class="btn" data-open2="${esc(r.listing_id)}">Open and fix</button><button class="btn" data-rl="${r.id}">Remove listing</button>`:""}${String(r.listing_id||"").startsWith("wanted:")?`<button class="btn" data-wrm="${r.id}">Remove request</button>`:""}${r.reported_user?`<button class="btn" data-ban="${r.id}">Ban student</button>`:""}${r.conversation_id?`<button class="btn" data-read="${r.id}">Read chat</button>`:""}<button class="btn" data-res="${r.id}">Mark done</button><button class="btn" data-dis="${r.id}">Dismiss</button></div></div>`).join(""):'<p class="meta">No open reports.</p>';
   }else if(adminTab==="promote"){
     box.innerHTML=`<h3 style="margin:10px 0 4px">New banner ad</h3>
     <form id="adForm">
@@ -742,6 +814,8 @@ async function adminDraw(){
     <h3 style="margin:16px 0 4px">Ads</h3><div id="adList"></div>
     <h3 style="margin:16px 0 4px">Featured listings now</h3><div id="ftList"></div>`;
     $("#adForm").onsubmit=adSubmit;adList();ftList();
+  }else if(adminTab==="alerts"){
+    box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div id="vapidOut"></div>`;
   }else if(adminTab==="stats"){
     const {data,error}=await sb.rpc("admin_stats");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -755,6 +829,8 @@ async function adminDraw(){
 $("#adminBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
   const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
+  if(b.id==="vapidGen")return makeKeys();
+  if(b.id==="vapidSave")return saveVapid();
   if(d.open2){$("#adminDlg").close();openItem(d.open2);return}
   if(d.ok||d.no){({error:err}=await sb.from("listings").update({status:d.ok?"active":"rejected"}).eq("id",d.ok||d.no))}
   else if(d.rl){const r=repMap[d.rl];({error:err}=await sb.from("listings").update({status:"rejected"}).eq("id",r.listing_id));if(!err)await done(r.id,"resolved")}
@@ -764,6 +840,7 @@ $("#adminBody").onclick=async e=>{
     $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}</div>`).join("")||"No messages.");return}
   else if(d.dis){({error:err}=await done(d.dis,"dismissed"))}
   else if(d.res){({error:err}=await done(d.res,"resolved"))}
+  else if(d.wrm){const r=repMap[d.wrm];({error:err}=await sb.from("wanted_posts").update({status:"closed"}).eq("id",String(r.listing_id).slice(7)));if(!err)await done(r.id,"resolved")}
   else if(d.unban){({error:err}=await sb.rpc("unban_user",{target:d.unban}))}
   else if(d.adtog){const a=adMap[d.adtog];({error:err}=await sb.from("ads").update({active:!a.active}).eq("id",a.id))}
   else if(d.addel){if(!confirm("Delete this ad?"))return;({error:err}=await sb.from("ads").delete().eq("id",d.addel))}
@@ -807,6 +884,50 @@ $("#newX").onclick=()=>{$("#newNote").hidden=true;store.set("biz_new_off_"+visit
 const WA_CHANNEL=""; /* paste your WhatsApp channel link between the quotes */
 if(WA_CHANNEL){const a=$("#chanLink");a.href=WA_CHANNEL;a.hidden=false}
 
+/* ---------- message alerts ---------- */
+const u8=b=>{const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function loadVapid(){const {data}=await sb.from("app_settings").select("value").eq("key","vapid_public").maybeSingle();vapidPub=data?.value||null;alertBanner()}
+function alertBanner(){
+  const el=$("#alertNote");
+  if(!(me&&vapidPub&&"Notification" in window&&"serviceWorker" in navigator&&"PushManager" in window)){el.hidden=true;return}
+  if(Notification.permission==="granted"){el.hidden=true;if(!store.get("biz_alerts",false))enableAlerts();return}
+  el.hidden=Notification.permission!=="default"||store.get("biz_alerts_off",false);
+}
+async function enableAlerts(){
+  if(!me||!vapidPub)return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))return toast("This browser can’t show alerts. On iPhone, add BIZ Link to the Home Screen first.","err");
+  if(await Notification.requestPermission()!=="granted")return toast("Alerts are blocked. You can allow them in your browser settings.","err");
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(vapidPub)});
+    const j=sub.toJSON();
+    const {error}=await sb.from("push_subscriptions").upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+    if(error)throw error;
+    store.set("biz_alerts",true);$("#alertNote").hidden=true;toast("Message alerts are on.");
+  }catch(err){toast("Could not turn on alerts: "+(err.message||"unknown error"),"err")}
+}
+async function disableAlerts(){
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await sb.from("push_subscriptions").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}catch(_){}
+  store.set("biz_alerts",false);store.set("biz_alerts_off",true);toast("Message alerts are off.");
+}
+$("#alertGo").onclick=()=>enableAlerts();
+$("#alertX").onclick=()=>{$("#alertNote").hidden=true;store.set("biz_alerts_off",true)};
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go==="chats"&&me)openMessages()});
+let newVapid=null;
+async function makeKeys(){
+  const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]);
+  const pub=b64u(await crypto.subtle.exportKey("raw",k.publicKey)),priv=(await crypto.subtle.exportKey("jwk",k.privateKey)).d;
+  newVapid={pub,priv};
+  $("#vapidOut").innerHTML=`<div class="ai"><b>Public key</b><div class="meta" style="word-break:break-all">${esc(pub)}</div><b>Private key (keep secret)</b><div class="meta" style="word-break:break-all">${esc(priv)}</div><div class="meta">Copy both into Supabase as the secrets VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY. Never share the private key. Then tap Save so the site can use the public key.</div><div class="row wrap"><button class="btn pri" id="vapidSave">Save public key to the site</button></div></div>`;
+}
+async function saveVapid(){
+  if(!newVapid)return;
+  const {error}=await sb.from("app_settings").upsert({key:"vapid_public",value:newVapid.pub});
+  if(error)return toast(error.message,"err");
+  toast("Saved. Now add both keys to Supabase as secrets.");loadVapid();
+}
+
 /* ---------- installable app ---------- */
 let installEv=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -818,7 +939,7 @@ $("#installX").onclick=()=>{$("#installNote").hidden=true;store.set("biz_install
 addEventListener("appinstalled",()=>{$("#installNote").hidden=true});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
-tabs();loadListings();loadAds();
+tabs();loadListings();loadAds();loadVapid();
 </script>
 </body>
 </html>
