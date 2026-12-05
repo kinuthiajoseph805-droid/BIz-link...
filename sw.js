@@ -20,3 +20,24 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match(r).then(m => m || caches.match("./")))
   );
 });
+
+// Message alerts
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "BIZ Link", {
+    body: d.body || "You have a new message.",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: d.tag || "biz-message",
+    data: { url: d.url || "./#chats" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./#chats", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    if (list.length) { list[0].postMessage({ go: "chats" }); return list[0].focus(); }
+    return clients.openWindow(url);
+  }));
+});
