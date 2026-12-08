@@ -102,7 +102,6 @@ a[data-legal]{color:var(--brand);font-weight:700}
 .nw{background:var(--sun);color:#143626;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;vertical-align:middle}
 .msg{cursor:pointer}.msg.gone{opacity:.75;font-style:italic}
 .msg small .tick{margin-left:6px}.msg.me small .tick.seen{color:#bfe9ff;font-weight:700;opacity:1}
-.starters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.starters[hidden]{display:none}
 .dock{display:none}
 @media(max-width:700px){.wrap{padding:0 14px}.nav .hide-m{display:none}.hero{padding:26px 0 10px}.lead{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:110px;font-size:40px}.cb{padding:10px}.cb h3{font-size:14px}.price{font-size:16px}.desc{display:none}.acts .btn{font-size:12px;padding:8px 4px}.two{grid-template-columns:1fr}
 .dock{display:flex;position:fixed;z-index:20;left:0;right:0;bottom:0;background:linear-gradient(110deg,#102d22,#153b2b);border-top:1px solid rgba(255,255,255,.08);justify-content:space-between;align-items:center;gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px rgba(0,0,0,.24)}
@@ -195,7 +194,6 @@ a[data-legal]{color:var(--brand);font-weight:700}
   <div id="threadV" hidden>
     <div class="row" style="margin:0"><button class="btn" id="backBtn" type="button">‹ Chats</button><button class="btn" id="repChat" type="button">Report</button><button class="btn" id="delChat" type="button">Delete</button></div>
     <div class="chat" id="chat" aria-live="polite"></div>
-    <div class="starters" id="starters" hidden></div>
     <div class="note inst" id="editBar" hidden><span>Editing message</span><button class="btn" id="editCancel" type="button" style="padding:6px 10px">Cancel</button></div>
     <div class="meta" style="margin-bottom:6px">Tap a message to edit or delete it.</div>
     <form class="send" id="sendForm"><textarea id="msgText" rows="1" maxlength="2000" required placeholder="Write a message" aria-label="Message"></textarea><button class="btn pri" id="sendGo" type="submit">Send</button></form>
@@ -437,7 +435,7 @@ $("#sellForm").onsubmit=async e=>{
 };
 
 /* ---------- messaging ---------- */
-let inbox=[],convo=null,chan=null,seen=new Set(),hiddenMsgs=new Set(),editingId=null,nextKind=null;const msgMap={};
+let inbox=[],convo=null,chan=null,seen=new Set(),hiddenMsgs=new Set(),editingId=null;const msgMap={};
 const when=iso=>{const d=new Date(iso),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})};
 function badge(n){["#badge","#badge2"].forEach(s=>{const el=$(s);el.textContent=n>99?"99+":n;el.hidden=!n})}
 async function refreshInbox(){
@@ -482,21 +480,8 @@ async function openThread(id,title){
   const shown=data.filter(m=>!hiddenMsgs.has(m.id));
   if(!shown.length)$("#chat").innerHTML='<div class="meta" style="margin:auto">Say hello to start the chat.</div>';
   else shown.forEach(addMsg);
-  const iSent=shown.some(m=>m.sender_id===me.id),kind=iSent?null:(nextKind||(shown.length?"reply":null));
-  showStarters(kind);if(kind==="buyer"&&!$("#msgText").value)$("#msgText").value=STARTERS.buyer[0];nextKind=null;
   await sb.rpc("mark_conversation_read",{p_conversation_id:id});refreshInbox().then(updateTicks);$("#msgText").focus();
 }
-const STARTERS={
-  buyer:["Hi, is this still available?","What’s your lowest price?","Where can we meet?","Can you send more photos?"],
-  wanted:["Hi, I have what you’re looking for.","I can send you photos. Want to see?","Where can we meet?"],
-  reply:["Yes, it’s still available.","Sorry, it’s no longer available.","Where would you like to meet?","What’s your offer?"]
-};
-function showStarters(kind){
-  const el=$("#starters");if(!kind||!STARTERS[kind]){el.hidden=true;el.innerHTML="";return}
-  el.innerHTML=STARTERS[kind].map(t=>`<button type="button" class="chip" data-st="${esc(t)}">${esc(t)}</button>`).join("");el.hidden=false;
-}
-function hideStarters(){const el=$("#starters");el.hidden=true;el.innerHTML=""}
-$("#starters").onclick=e=>{const t=e.target.dataset.st;if(!t)return;$("#msgText").value=t;$("#sendForm").requestSubmit()};
 function startEdit(m){editingId=m.id;$("#msgText").value=m.body;$("#editBar").hidden=false;$("#sendGo").textContent="Save";$("#msgText").focus()}
 function cancelEdit(){editingId=null;$("#editBar").hidden=true;$("#sendGo").textContent="Send";$("#msgText").value=""}
 $("#editCancel").onclick=cancelEdit;
@@ -513,7 +498,7 @@ $("#sendForm").onsubmit=async e=>{
   const {data,error}=await sb.from("messages").insert({conversation_id:convo.id,sender_id:me.id,body}).select().single();
   busy(b,false);
   if(error)return toast("Message not sent: "+error.message,"err");
-  if($("#chat .meta"))$("#chat").innerHTML="";t.value="";data.conversation_id=convo.id;addMsg(data);hideStarters();
+  if($("#chat .meta"))$("#chat").innerHTML="";t.value="";data.conversation_id=convo.id;addMsg(data);
 };
 $("#chat").onclick=e=>{const el=e.target.closest(".msg");if(!el)return;const m=msgMap[el.dataset.mid];if(m)openMsgMenu(m)};
 function openMsgMenu(m){
@@ -553,7 +538,7 @@ async function enquire(item){
   if(item.seller_id===me.id)return toast("This is your own listing.");
   const {data,error}=await sb.rpc("start_conversation",{other_user:item.seller_id,p_listing_id:String(item.id),p_listing_title:item.name});
   if(error)return toast("Could not start the chat: "+error.message,"err");
-  nextKind="buyer";show("#msgDlg");openThread(data,nameOf(item.seller_id)+": "+item.name);
+  show("#msgDlg");openThread(data,nameOf(item.seller_id)+": "+item.name);
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
 async function shareBizLink(){
@@ -654,7 +639,7 @@ async function openMine(){
   const {data,error}=await sb.from("listings").select("*").eq(COL.seller,me.id).neq("status","archived").order("created_at",{ascending:false});
   if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
   data.forEach(r=>{mineMap[r.id]=fromRow(r)});
-  const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button>${store.get("biz_alerts",false)&&Notification.permission==="granted"?'<button class="btn" id="alertTest">Send a test alert</button>':""}</div></div>`:"";
+  const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button></div></div>`:"";
   box.innerHTML=alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
 }
 $("#mineBody").onclick=async e=>{
@@ -663,10 +648,6 @@ $("#mineBody").onclick=async e=>{
     const {error}=await sb.rpc("renew_my_listing",{p_id:String(d.renew)});
     if(error)return toast(error.message,"err");toast("Renewed for 30 days.");openMine();loadListings();return}
   if(d.edit){openEdit(d.edit);return}
-  if(b.id==="alertTest"){
-    try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("BIZ Link test",{body:"If you can see this, alerts can reach your phone.",icon:"icon-192.png",badge:"icon-192.png",tag:"biz-test"});toast("Test alert sent. Look at the top of your screen.")}
-    catch(err){toast("The test alert could not be shown: "+(err.message||"unknown error"),"err")}
-    return}
   if(b.id==="alertTog"){(store.get("biz_alerts",false)&&Notification.permission==="granted"?disableAlerts():enableAlerts()).then(openMine);return}
   if(b.id==="phSave"){
     const n=normPhone($("#phNum").value);if(!n)return toast("Type a Kenyan mobile number, like 0712 345 678.","err");
@@ -717,7 +698,7 @@ async function enquireWanted(w){
   if(!me){toast("Sign in to message the student.");return openAuth()}
   const {data,error}=await sb.rpc("start_conversation",{other_user:w.owner_id,p_listing_id:"wanted:"+w.id,p_listing_title:"Wanted: "+w.title});
   if(error)return toast("Could not start the chat: "+error.message,"err");
-  nextKind="wanted";show("#msgDlg");openThread(data,nameOf(w.owner_id)+": Wanted, "+w.title);
+  show("#msgDlg");openThread(data,nameOf(w.owner_id)+": Wanted, "+w.title);
 }
 async function closeWanted(id,st){
   if(st==="closed"&&!confirm("Remove this request?"))return;
