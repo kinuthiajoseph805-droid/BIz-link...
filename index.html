@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://*.esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh https://*.esm.sh; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(self!==top){document.documentElement.style.display="none";try{top.location.href=self.location.href}catch(_){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a7a4b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,6 +184,51 @@ footer{line-height:1.9}
 .video-mark{position:absolute;right:9px;bottom:9px;background:#07140dcc;color:#fff;padding:4px 7px;border-radius:99px;font-size:10px;font-weight:800}
 .pick .th video{width:100%;height:100%;object-fit:cover}
 @media(max-width:700px){.discovery-panel,.deals-panel{padding:15px;border-radius:19px;margin:13px 0 16px}.mini-feed,.deal-feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mini-media,.deal-media{height:105px}.section-head p{font-size:11px}}
+
+/* Targeted fixes: listing photo visibility and dark-mode search text */
+.grid .card .pic{height:210px;aspect-ratio:auto}
+.grid .card .pic img{object-fit:contain;background:var(--s2)}
+:root[data-theme=dark] .hero .search #q{
+  background:#fff!important;
+  color:#14251d!important;
+  -webkit-text-fill-color:#14251d!important;
+  caret-color:#087f5b!important;
+  color-scheme:light!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+:root[data-theme=dark] .hero .search #q::placeholder{
+  color:#84938c!important;
+  -webkit-text-fill-color:#84938c!important;
+  opacity:1!important;
+}
+@media(max-width:700px){
+  .grid .card .pic{height:160px}
+}
+
+/* Admin control-center navigation and rejected-list recovery */
+#adminDlg{width:min(960px,calc(100vw - 24px));max-width:960px;max-height:90vh}
+#adminDlg .mb{overflow-y:auto;max-height:calc(90vh - 72px)}
+.admin-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin:4px 0 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,var(--s2),var(--s))}
+.admin-intro h3{margin:3px 0;font-size:20px;letter-spacing:-.4px}
+.admin-intro p{margin:0;color:var(--mute);font-size:13px}
+.admin-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--accent)}
+.admin-shield{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:var(--accent);color:white;font-size:20px}
+.admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.admin-nav button{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--s);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.admin-nav button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.admin-nav button.on{border-color:var(--accent);background:var(--s2);box-shadow:inset 0 0 0 1px var(--accent)}
+.admin-nav-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--s2);color:var(--accent);font-size:17px;font-weight:800}
+.admin-nav button.on .admin-nav-icon{background:var(--accent);color:#fff}
+.admin-nav button b,.admin-nav button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-nav button b{font-size:12px}
+.admin-nav button small{margin-top:3px;color:var(--mute);font-size:10px}
+#adminBody{min-height:100px}
+#adminBody>.ai:first-child{margin-top:0}
+.admin-restore{border-color:var(--accent)!important;color:var(--accent)!important;font-weight:800}
+.admin-rejected-note{padding:11px 13px;margin:8px 0 12px;border-radius:12px;background:var(--s2);color:var(--mute);font-size:13px}
+@media(max-width:700px){#adminDlg{width:calc(100vw - 14px);max-height:94vh}#adminDlg .mb{max-height:calc(94vh - 66px);padding:8px 13px 16px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.admin-nav button{padding:9px;gap:8px}.admin-nav button small{font-size:9px}.admin-intro{padding:12px}}
+
 </style>
 
 </head>
@@ -242,7 +290,7 @@ footer{line-height:1.9}
   <form id="authForm">
     <div class="f" id="nameF" hidden><label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your name"></div>
     <div class="f"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
-    <div class="f"><label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    <div class="f"><label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 8 characters"></div>
     <button type="button" class="rep" id="forgot">Forgot your password?</button>
     <div id="termsF" hidden><label class="chk"><input type="checkbox" id="terms"><span>I agree to the <a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a>, including no scams, no fake or banned items and respect for other students.</span></label></div>
     <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="authGo" type="submit">Continue</button></div>
@@ -314,7 +362,17 @@ footer{line-height:1.9}
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
 
 <dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
-  <div class="seg" id="adminSeg"><button class="on" data-a="pending" type="button">Approve</button><button data-a="reports" type="button">Reports</button><button data-a="banned" type="button">Banned</button><button data-a="stats" type="button">Stats</button><button data-a="promote" type="button">Promote</button><button data-a="alerts" type="button">Alerts</button></div>
+  <div class="admin-intro"><div><div class="admin-eyebrow">CONTROL CENTER</div><h3>Manage BIZ Link</h3><p>Review listings, handle reports and manage the marketplace.</p></div><span class="admin-shield" aria-hidden="true">◆</span></div>
+  <nav class="admin-nav" id="adminSeg" aria-label="Admin sections">
+    <button class="on" data-a="pending" type="button"><span class="admin-nav-icon">✓</span><span><b>Approvals</b><small>Review new listings</small></span></button>
+    <button data-a="rejected" type="button"><span class="admin-nav-icon">↶</span><span><b>Rejected</b><small>Restore mistakes</small></span></button>
+    <button data-a="reports" type="button"><span class="admin-nav-icon">⚑</span><span><b>Reports</b><small>Student concerns</small></span></button>
+    <button data-a="banned" type="button"><span class="admin-nav-icon">⊘</span><span><b>Banned</b><small>Restricted accounts</small></span></button>
+    <button data-a="stats" type="button"><span class="admin-nav-icon">▥</span><span><b>Analytics</b><small>Marketplace activity</small></span></button>
+    <button data-a="promote" type="button"><span class="admin-nav-icon">↗</span><span><b>Promotion</b><small>Ads and featured items</small></span></button>
+    <button data-a="alerts" type="button"><span class="admin-nav-icon">♧</span><span><b>Alerts</b><small>Notification setup</small></span></button>
+    <button data-a="verified" type="button"><span class="admin-nav-icon">✓</span><span><b>Verified</b><small>Trusted sellers</small></span></button>
+  </nav>
   <div id="adminBody"></div></div></dialog>
 
 <dialog id="repDlg"><div class="mh"><h2>Report a problem</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="repForm">
@@ -325,7 +383,7 @@ footer{line-height:1.9}
 <div id="toasts" role="status"></div>
 
 <script type="module">
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.110.0";
 const sb=createClient("https://vqrvvmccaybzfdxjtsli.supabase.co","sb_publishable_dFDo4DZFtitwLwhsHsvGrQ_yEtF4CkJ");
 
 /* If your listings table uses other column names, change the right-hand words here. */
@@ -358,6 +416,10 @@ $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 /* ---------- listings ---------- */
 let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false,wanted=[],vapidPub=null;const repMap={},adMap={},pendMap={},PAGE=24,nameCache={};
 const nameOf=id=>nameCache[id]||"Student";
+const verified=new Set();
+async function loadVerified(ids){const need=[...new Set(ids.filter(Boolean))];if(!need.length)return;const {data}=await sb.from("verified_users").select("user_id").in("user_id",need);(data||[]).forEach(r=>verified.add(r.user_id))}
+const VB='<span class="verified" title="Verified by the BIZ Link admin"><i>✓</i> Verified</span>';
+const vtick=id=>verified.has(id)?" "+VB:"";
 const daysLeft=iso=>{const d=Math.max(0,Math.ceil((Date.parse(iso)-Date.now())/864e5));return d+(d===1?" day":" days")};
 const isExpired=x=>x.status==="active"&&!!x.expires&&Date.parse(x.expires)<Date.now();
 const visitAt=store.get("biz_last_visit",0);store.set("biz_last_visit",Date.now());
@@ -385,7 +447,7 @@ async function loadListings(append){
   if(error&&/listings_ranked|schema cache/i.test(error.message||""))({data,error}=await build("listings"));
   if(error){console.warn("Listings could not be loaded:",error.message);toast("Database message: "+error.message,"err")}
   const rows=(data||[]).map(fromRow);
-  await loadNames(rows.map(r=>r.seller_id));
+  await Promise.all([loadNames(rows.map(r=>r.seller_id)),loadVerified(rows.map(r=>r.seller_id))]);
   listings=append?listings.concat(rows):rows;more=rows.length===PAGE;
   draw();loaded=true;notifyStatus();newBanner(append);
 }
@@ -401,7 +463,7 @@ function notifyStatus(){
 function tabs(){$("#tabs").innerHTML=Object.keys(TABNAME).map(t=>`<button class="tab ${t===type?"on":""}" data-t="${t}">${TABNAME[t]}</button>`).join("");$("#chips").innerHTML=["All",...CATS[type]].map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
 function mediaTile(x,cls){
   const p=x.images&&x.images[0];
-  const media=p?(isVideoPath(p)?`<video src="${esc(photoUrl(p))}" muted autoplay loop playsinline preload="metadata"></video>`:`<img src="${esc(thumbUrl(p))}" alt="" loading="lazy">`):x.emoji;
+  const media=p?(isVideoPath(p)?`<video src="${esc(photoUrl(p))}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(thumbUrl(p))}" alt="" loading="lazy">`):x.emoji;
   return `<div class="${cls}">${media}</div>`;
 }
 function drawDiscovery(rows){
@@ -411,19 +473,19 @@ function drawDiscovery(rows){
   const savedRows=active.filter(x=>saved.has(String(x.id)));
   const weighted=[...savedRows.map(x=>x.category),...prefs,...viewed];
   const score=x=>weighted.reduce((n,c)=>n+(c===x.category?2:0),0)+(x.featured?1:0)+(isNew(x)?1:0);
-  const picks=active.filter(x=>!saved.has(String(x.id))).sort((a,b)=>score(b)-score(a)||Date.parse(b.created||0)-Date.parse(a.created||0)).slice(0,4);
+  const picks=!weighted.length?[]:active.filter(x=>!saved.has(String(x.id))).sort((a,b)=>score(b)-score(a)||Date.parse(b.created||0)-Date.parse(a.created||0)).slice(0,4);
   $("#forYouFeed").innerHTML=picks.length?picks.map(x=>`<article class="mini-card" data-open="${esc(x.id)}">${mediaTile(x,"mini-media")}<div class="mini-info"><b>${esc(x.name)}</b><span>${esc(x.category)}</span><strong>${ksh(x.price)}</strong></div></article>`).join(""):'<div class="feed-empty">Save listings you like or explore a category to build your personal feed.</div>';
   const deals=active.filter(x=>x.featured).sort((a,b)=>Date.parse(b.created||0)-Date.parse(a.created||0)).slice(0,6);
   $("#dealFeed").innerHTML=deals.length?deals.map(x=>`<article class="deal-card" data-open="${esc(x.id)}">${mediaTile(x,"deal-media")}<div class="deal-info"><b>${esc(x.name)}</b><span>${esc(x.category)} · Featured campus pick</span><strong>${ksh(x.price)}</strong></div></article>`).join(""):'<div class="feed-empty">No featured picks right now. Check back soon for campus deals.</div>';
-  $("#forYouPanel").hidden=!active.length||type==="Wanted";
-  $("#dealsPanel").hidden=!active.length||type==="Wanted";
+  $("#forYouPanel").hidden=!picks.length||type==="Wanted";
+  $("#dealsPanel").hidden=!deals.length||type==="Wanted";
 }
 function draw(){
   if(type==="Wanted")return drawWanted();
   const rows=listings.filter(x=>!isExpired(x));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
   drawDiscovery(rows);
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}" muted autoplay loop playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${x.verified?'<span class="verified"><i>✓</i> Verified seller</span>':""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;if(c!=="All"){const p=store.get("biz_interest_categories",[]);store.set("biz_interest_categories",[c,...p.filter(v=>v!==c)].slice(0,8))}tabs();loadListings()}};
@@ -447,7 +509,7 @@ $("#grid").onclick=e=>{
 
 /* ---------- auth ---------- */
 let me=null,mode="login";
-function setMode(m){mode=m;$("#forgot").hidden=m!=="login";$("#termsF").hidden=m==="login";$("#terms").required=m==="register";$("#authTitle").textContent=m==="login"?"Sign in":"Create account";$("#nameF").hidden=m==="login";$("#fullName").required=m==="register";$("#password").autocomplete=m==="login"?"current-password":"new-password";$$("#authSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m))}
+function setMode(m){mode=m;$("#password").minLength=m==="register"?8:6;$("#forgot").hidden=m!=="login";$("#termsF").hidden=m==="login";$("#terms").required=m==="register";$("#authTitle").textContent=m==="login"?"Sign in":"Create account";$("#nameF").hidden=m==="login";$("#fullName").required=m==="register";$("#password").autocomplete=m==="login"?"current-password":"new-password";$$("#authSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m))}
 $("#authSeg").onclick=e=>e.target.dataset.mode&&setMode(e.target.dataset.mode);
 const openAuth=m=>{setMode(m||"login");show("#authDlg")};
 $("#authForm").onsubmit=async e=>{
@@ -514,6 +576,7 @@ $("#photoIn").onchange=async e=>{
       try{const blob=await shrink(f),thumb=await shrink(f,400,.7);photos.push({kind:"image",blob,thumb,url:URL.createObjectURL(blob),ext:"jpg",contentType:"image/jpeg"})}
       catch{toast("That photo could not be read.","err")}
     }else if(["video/mp4","video/webm"].includes(f.type)){
+      if(photos.some(p=>p.kind==="video")){toast("Only one video per listing.","err");continue}
       if(f.size>MAX_VIDEO){toast("Each video must be 15 MB or smaller.","err");continue}
       photos.push({kind:"video",blob:f,url:URL.createObjectURL(f),ext:f.type==="video/webm"?"webm":"mp4",contentType:f.type})
     }else toast("Use JPG/PNG photos or MP4/WebM videos.","err")
@@ -548,11 +611,11 @@ async function refreshInbox(){
   if(!me){inbox=[];badge(0);return}
   const {data,error}=await sb.from("inbox").select("*").order("last_message_at",{ascending:false});
   if(error){console.warn("Inbox:",error.message);return}
-  inbox=data||[];await loadNames(inbox.map(c=>c.other_user));badge(inbox.reduce((n,c)=>n+Number(c.unread_count||0),0));
+  inbox=data||[];await Promise.all([loadNames(inbox.map(c=>c.other_user)),loadVerified(inbox.map(c=>c.other_user))]);badge(inbox.reduce((n,c)=>n+Number(c.unread_count||0),0));
   if(!convo)drawInbox();
 }
 function drawInbox(){
-  $("#inbox").innerHTML=inbox.length?inbox.map(c=>`<button class="convo" data-id="${esc(c.conversation_id)}" data-title="${esc(nameOf(c.other_user)+": "+(c.listing_title||"Chat"))}"><div class="av">🎓</div><div class="t"><b>${esc(nameOf(c.other_user))}</b><span>Re: ${esc(c.listing_title||"a listing")}</span><span>${c.last_message?(c.last_sender_id===me.id?"You: ":"")+esc(c.last_message):"No messages yet"}</span></div><div><small>${when(c.last_message_at)}</small>${c.unread_count>0?`<br><span class="dot">${c.unread_count}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>No chats yet</b>Tap Message on any listing to start one.</div>`;
+  $("#inbox").innerHTML=inbox.length?inbox.map(c=>`<button class="convo" data-id="${esc(c.conversation_id)}" data-title="${esc(nameOf(c.other_user)+": "+(c.listing_title||"Chat"))}"><div class="av">🎓</div><div class="t"><b>${esc(nameOf(c.other_user))}${vtick(c.other_user)}</b><span>Re: ${esc(c.listing_title||"a listing")}</span><span>${c.last_message?(c.last_sender_id===me.id?"You: ":"")+esc(c.last_message):"No messages yet"}</span></div><div><small>${when(c.last_message_at)}</small>${c.unread_count>0?`<br><span class="dot">${c.unread_count}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>No chats yet</b>Tap Message on any listing to start one.</div>`;
 }
 $("#inbox").onclick=e=>{const c=e.target.closest(".convo");if(c)openThread(c.dataset.id,c.dataset.title)};
 function openMessages(){if(!me){toast("Sign in to see your messages.");return openAuth()}convo=null;$("#inboxV").hidden=false;$("#threadV").hidden=true;$("#msgTitle").textContent="Messages";drawInbox();show("#msgDlg");refreshInbox()}
@@ -758,8 +821,10 @@ async function openMine(){
   const {data,error}=await sb.from("listings").select("*").eq(COL.seller,me.id).neq("status","archived").order("created_at",{ascending:false});
   if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
   data.forEach(r=>{mineMap[r.id]=fromRow(r)});
-  const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button>${store.get("biz_alerts",false)&&Notification.permission==="granted"?'<button class="btn" id="alertTest">Send a test alert</button>':""}</div></div>`:"";
-  box.innerHTML=alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
+  await loadVerified([me.id]);
+  const verBox=verified.has(me.id)?`<div class="ai"><b>Verified seller ${VB}</b><div class="meta">Buyers see a blue Verified mark on your listings.</div></div>`:`<div class="ai"><b>Get verified</b><div class="meta">Verified sellers get a blue mark that builds trust. Message the admin with your name and student ID, and they will check it.</div><div class="row"><a class="btn" href="https://wa.me/254746380082?text=${encodeURIComponent("Hi, I would like to be verified on BIZ Link. My name is "+(me.user_metadata?.full_name||"")+".")}" target="_blank" rel="noopener">Ask the admin on WhatsApp</a></div></div>`;
+  const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button>${isAdmin&&store.get("biz_alerts",false)&&Notification.permission==="granted"?'<button class="btn" id="alertTest">Send a test alert</button>':""}</div></div>`:"";
+  box.innerHTML=verBox+alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
 }
 $("#mineBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -796,14 +861,14 @@ async function loadWanted(append){
   const {data,error}=await qy;
   if(error)toast("Database message: "+error.message,"err");
   const rows=data||[];
-  await loadNames(rows.map(r=>r.owner_id));
+  await Promise.all([loadNames(rows.map(r=>r.owner_id)),loadVerified(rows.map(r=>r.owner_id))]);
   wanted=append?wanted.concat(rows):rows;more=rows.length===PAGE;
   draw();
 }
 function drawWanted(){
   const rows=wanted.filter(w=>w.status==="open"&&Date.parse(w.expires_at)>Date.now());
   $("#label").textContent=LABEL.Wanted;$("#count").textContent=rows.length+(rows.length===1?" request":" requests");
-  $("#grid").innerHTML='<div style="grid-column:1/-1"><button class="btn pri" id="wantNew">＋ Post a request</button></div>'+(rows.length?rows.map(w=>`<article class="card"><div class="pic" style="height:90px;font-size:40px">🙋</div><div class="cb"><h3>${esc(w.title)}</h3><div class="price">${w.max_budget?"Up to "+ksh(w.max_budget):"Open to offers"}</div><div class="meta">${esc([w.category,w.location].filter(Boolean).join(", "))}</div>${w.details?`<p class="desc" style="display:block">${esc(w.details)}</p>`:""}<div class="meta">Asked by ${esc(nameOf(w.owner_id))}. ${daysLeft(w.expires_at)} left</div><div class="acts">${me&&w.owner_id===me.id?`<button class="btn" data-wfound="${esc(w.id)}">Found it</button><button class="btn" data-wdel="${esc(w.id)}">Remove</button>`:`<button class="btn pri" data-whave="${esc(w.id)}">I have this</button>`}</div>${me&&w.owner_id!==me.id?`<button class="rep" data-wrep="${esc(w.id)}">Report</button>`:""}</div></article>`).join(""):'<div class="empty"><b>No requests yet</b>Looking for something? Post a request and sellers will message you.</div>')+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':"");
+  $("#grid").innerHTML='<div style="grid-column:1/-1"><button class="btn pri" id="wantNew">＋ Post a request</button></div>'+(rows.length?rows.map(w=>`<article class="card"><div class="pic" style="height:90px;font-size:40px">🙋</div><div class="cb"><h3>${esc(w.title)}</h3><div class="price">${w.max_budget?"Up to "+ksh(w.max_budget):"Open to offers"}</div><div class="meta">${esc([w.category,w.location].filter(Boolean).join(", "))}</div>${w.details?`<p class="desc" style="display:block">${esc(w.details)}</p>`:""}<div class="meta">Asked by ${esc(nameOf(w.owner_id))}${vtick(w.owner_id)}. ${daysLeft(w.expires_at)} left</div><div class="acts">${me&&w.owner_id===me.id?`<button class="btn" data-wfound="${esc(w.id)}">Found it</button><button class="btn" data-wdel="${esc(w.id)}">Remove</button>`:`<button class="btn pri" data-whave="${esc(w.id)}">I have this</button>`}</div>${me&&w.owner_id!==me.id?`<button class="rep" data-wrep="${esc(w.id)}">Report</button>`:""}</div></article>`).join(""):'<div class="empty"><b>No requests yet</b>Looking for something? Post a request and sellers will message you.</div>')+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':"");
 }
 function openWant(){
   if(!me){toast("Sign in to post a request.");return openAuth()}
@@ -878,11 +943,11 @@ function openItem(id){
   const imgs=x.images.map(photoUrl),first=x.images[0];
   const firstMedia=first?(isVideoPath(first)?`<video class="big" id="bigVideo" src="${esc(photoUrl(first))}" controls playsinline preload="metadata"></video>`:`<img class="big" id="bigImg" src="${esc(photoUrl(first))}" alt="${esc(x.name)}">`):`<div class="noimg">${x.emoji}</div>`;
   $("#itBody").innerHTML=(x.images.length?firstMedia+(x.images.length>1?`<div class="thumbs">${x.images.map((p,i)=>isVideoPath(p)?`<button type="button" data-media-thumb="${i}" class="${i?"":"on"}">▶ Video ${i+1}</button>`:`<img src="${esc(photoUrl(p))}" data-media-thumb="${i}" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):firstMedia)
-   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
+   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}${vtick(x.seller_id)}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
    +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div><div class="row" id="phoneRow" style="margin-top:8px"></div>`
    +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"")
    +(isAdmin?`<div class="meta" style="margin-top:14px">Fix type and category (admin)</div><div class="two"><select id="fixType">${["Products","Services","Businesses"].map(t=>`<option value="${t}"${t===x.type?" selected":""}>${t}</option>`).join("")}</select><select id="fixCat">${[...new Set([...(CATS[x.type]||[]),x.category])].map(c=>`<option${c===x.category?" selected":""}>${esc(c)}</option>`).join("")}</select></div>${x.seller_id&&x.seller_id!==me.id?`<label class="chk"><input type="checkbox" id="fixTell" checked><span>Tell the seller in a chat message</span></label>`:""}<div class="row"><button class="btn pri" data-fix="${esc(x.id)}">Save changes</button></div>`:"")
-   +(isAdmin?`<div class="meta" style="margin-top:14px">Moderate (admin)</div><div class="row wrap"><button class="btn" data-rm="${esc(x.id)}">Remove listing</button>${x.seller_id?`<button class="btn" data-banl="${esc(x.id)}">Remove and ban seller</button>`:""}</div>`:"")
+   +(isAdmin?`<div class="meta" style="margin-top:14px">Moderate (admin)</div><div class="row wrap"><button class="btn" data-rm="${esc(x.id)}">Remove listing</button>${x.seller_id?`<button class="btn" data-banl="${esc(x.id)}">Remove and ban seller</button><button class="btn" data-vf="${verified.has(x.seller_id)?0:1}" data-vfu="${esc(x.seller_id)}">${verified.has(x.seller_id)?"Remove verification":"Verify seller"}</button>`:""}</div>`:"")
    +(isAdmin&&x.status==="active"?`<div class="meta" style="margin-top:14px">Promote this listing (admin)</div><div class="row wrap">${[7,14,30].map(d=>`<button class="btn" data-ft="${d}" data-ftid="${esc(x.id)}">Feature ${d} days</button>`).join("")}${x.featured?`<button class="btn" data-ft="0" data-ftid="${esc(x.id)}">Remove feature</button>`:""}</div>`:"");
   show("#itemDlg");
   if(me&&x.seller_id&&x.seller_id!==me.id&&x.status==="active")
@@ -906,6 +971,11 @@ $("#itBody").onclick=async e=>{
     }
     toast("Listing corrected.");$("#itemDlg").close();loadListings();return}
   if(d.ft!==undefined){setFeature(d.ftid,Number(d.ft));return}
+  if(d.vf!==undefined){
+    const {error}=await sb.rpc("set_verified",{target:d.vfu,flag:d.vf==="1"});
+    if(error)return toast(error.message,"err");
+    if(d.vf==="1")verified.add(d.vfu);else verified.delete(d.vfu);
+    toast(d.vf==="1"?"Seller verified.":"Verification removed.");$("#itemDlg").close();loadListings();return}
   if(d.rm||d.banl){
     const x=listings.find(y=>String(y.id)===(d.rm||d.banl));if(!x)return;
     if(d.rm){
@@ -960,7 +1030,7 @@ async function adminCount(){
 }
 setInterval(adminCount,60000);
 $("#adminBtn").onclick=()=>{show("#adminDlg");adminDraw()};
-$("#adminSeg").onclick=e=>{const a=e.target.dataset.a;if(a){adminTab=a;$$("#adminSeg button").forEach(b=>b.classList.toggle("on",b===e.target));adminDraw()}};
+$("#adminSeg").onclick=e=>{const b=e.target.closest("button[data-a]");if(b){adminTab=b.dataset.a;$$("#adminSeg button").forEach(x=>x.classList.toggle("on",x===b));adminDraw()}};
 async function adminDraw(){
   const box=$("#adminBody");box.innerHTML='<p class="meta">Loading…</p>';
   if(adminTab==="pending"){
@@ -970,6 +1040,11 @@ async function adminDraw(){
     box.innerHTML=data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}, ${esc(x.category)}, ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.aiNote?`<div class="meta"><b>Auto-check:</b> ${esc(x.aiNote)}</div>`:""}${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri" data-ok="${esc(x.id)}">Approve</button><button class="btn" data-no="${esc(x.id)}">Reject</button><button class="btn" data-open2="${esc(x.id)}">Open and fix</button></div></div>`).join(""):'<p class="meta">No listings are waiting for approval.</p>';
     const auto=await sb.from("listings").select("*").eq("ai_decision","auto_approved").order("ai_reviewed_at",{ascending:false}).limit(15);
     if(!auto.error&&auto.data.length)box.innerHTML+=`<h3 style="margin:18px 0 4px">Approved automatically (spot-check)</h3>`+auto.data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${STATUS[x.status]||esc(x.status)}</div><div class="meta">${esc(x.aiNote||"")}</div>${x.status==="active"?`<div class="row"><button class="btn" data-no="${esc(x.id)}">Reject this</button></div>`:""}</div>`).join("");
+  }else if(adminTab==="rejected"){
+    const {data,error}=await sb.from("listings").select("*").eq("status","rejected").order("created_at",{ascending:false}).limit(100);
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    (data||[]).forEach(r=>{pendMap[r.id]=fromRow(r)});
+    box.innerHTML='<div class="admin-rejected-note">Rejected listings stay hidden from the marketplace. If one was rejected by mistake, restore it to the approval queue. Restoring does not publish it automatically.</div>'+((data||[]).length?(data||[]).map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)} · ${esc(x.category)} · ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri admin-restore" data-restore="${esc(x.id)}">Restore to approvals</button><button class="btn" data-open2="${esc(x.id)}">View listing</button></div></div>`).join(""):'<p class="meta">There are no rejected listings.</p>');
   }else if(adminTab==="reports"){
     const {data,error}=await sb.from("reports").select("*").eq("status","open").order("created_at",{ascending:false});
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -990,8 +1065,13 @@ async function adminDraw(){
     <h3 style="margin:16px 0 4px">Ads</h3><div id="adList"></div>
     <h3 style="margin:16px 0 4px">Featured listings now</h3><div id="ftList"></div>`;
     $("#adForm").onsubmit=adSubmit;adList();ftList();
+  }else if(adminTab==="verified"){
+    const {data,error}=await sb.from("verified_users").select("*").order("verified_at",{ascending:false});
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    await loadNames(data.map(r=>r.user_id));
+    box.innerHTML='<p class="meta">To verify a seller, open one of their listings and tap Verify seller.</p>'+(data.length?data.map(r=>`<div class="ai"><b>${esc(nameOf(r.user_id))} ${VB}</b><div class="meta">Since ${new Date(r.verified_at).toLocaleDateString()}${r.note?". "+esc(r.note):""}</div><div class="row"><button class="btn" data-unvf="${esc(r.user_id)}">Remove verification</button></div></div>`).join(""):'<p class="meta">Nobody is verified yet.</p>');
   }else if(adminTab==="alerts"){
-    box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div id="vapidOut"></div>`;
+    box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div class="row" style="margin-top:10px"><button class="btn" id="vapidCheck">Check this phone</button></div><div id="phoneCheck"></div><div id="vapidOut"></div>`;
   }else if(adminTab==="stats"){
     const {data,error}=await sb.rpc("admin_stats");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -1006,9 +1086,14 @@ $("#adminBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
   const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
   if(b.id==="vapidGen")return makeKeys();
+  if(b.id==="vapidCheck")return checkPhone();
   if(b.id==="vapidSave")return saveVapid();
   if(d.open2){$("#adminDlg").close();openItem(d.open2);return}
   if(d.ok||d.no){({error:err}=await sb.from("listings").update({status:d.ok?"active":"rejected"}).eq("id",d.ok||d.no))}
+  else if(d.restore){
+    if(!confirm("Restore this listing to the approval queue? It will remain hidden until approved."))return;
+    ({error:err}=await sb.from("listings").update({status:"pending"}).eq("id",d.restore));
+  }
   else if(d.rl){const r=repMap[d.rl];({error:err}=await sb.from("listings").update({status:"rejected"}).eq("id",r.listing_id));if(!err)await done(r.id,"resolved")}
   else if(d.ban){if(!confirm("Ban this student and hide their listings?"))return;const r=repMap[d.ban];({error:err}=await sb.rpc("ban_user",{target:r.reported_user,why:r.reason}));if(!err)await done(r.id,"resolved")}
   else if(d.read){
@@ -1017,6 +1102,7 @@ $("#adminBody").onclick=async e=>{
     $("#chat-"+r.id).innerHTML=error?esc(error.message):(data.map(m=>`<div class="meta"><b>${short(m.sender_id)}</b>: ${esc(m.body)}${m.deleted_at?" (deleted for everyone)":m.edited_at?" (edited)":""}${hist.filter(h=>h.message_id===m.id).map(h=>`<div class="meta">Earlier ${esc(h.kind)}: ${esc(h.old_body)}</div>`).join("")}</div>`).join("")||"No messages.");return}
   else if(d.dis){({error:err}=await done(d.dis,"dismissed"))}
   else if(d.res){({error:err}=await done(d.res,"resolved"))}
+  else if(d.unvf){({error:err}=await sb.rpc("set_verified",{target:d.unvf,flag:false}));if(!err)verified.delete(d.unvf)}
   else if(d.wrm){const r=repMap[d.wrm];({error:err}=await sb.from("wanted_posts").update({status:"closed"}).eq("id",String(r.listing_id).slice(7)));if(!err)await done(r.id,"resolved")}
   else if(d.unban){({error:err}=await sb.rpc("unban_user",{target:d.unban}))}
   else if(d.adtog){const a=adMap[d.adtog];({error:err}=await sb.from("ads").update({active:!a.active}).eq("id",a.id))}
@@ -1092,6 +1178,24 @@ $("#alertGo").onclick=()=>enableAlerts();
 $("#alertX").onclick=()=>{$("#alertNote").hidden=true;store.set("biz_alerts_off",true)};
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go==="chats"&&me)openMessages()});
 let newVapid=null;
+async function checkPhone(){
+  const out=[],add=(k,v,ok)=>out.push(`<div class="meta">${ok===false?"❌":ok===true?"✅":"•"} <b>${esc(k)}</b>: ${esc(v)}</div>`);
+  const perm="Notification" in window?Notification.permission:"not supported";
+  add("Notifications allowed",perm,perm==="granted");
+  let reg=null;try{reg=await navigator.serviceWorker.getRegistration()}catch(_){}
+  add("Service worker",reg?"running ("+(reg.active?"active":"waiting")+")":"not registered",!!reg);
+  try{const t=await (await fetch("sw.js",{cache:"no-store"})).text();const has=t.includes('"push"');add("sw.js contains the alert code",has?"yes":"NO. Upload the newest sw.js to the repo",has)}catch(_){add("sw.js","could not be read",false)}
+  let sub=null;try{sub=reg&&await reg.pushManager.getSubscription()}catch(_){}
+  add("This phone is registered",sub?"yes ("+new URL(sub.endpoint).host+")":"no. Turn Message alerts on",!!sub);
+  if(sub){
+    const k=sub.options&&sub.options.applicationServerKey?b64u(sub.options.applicationServerKey):"";
+    add("Phone key matches the site key",k&&vapidPub?(k===vapidPub?"yes":"NO. Turn Message alerts off and on again"):"unknown",k&&vapidPub?k===vapidPub:null);
+    const {data}=await sb.from("push_subscriptions").select("id").eq("endpoint",sub.endpoint);
+    add("Saved on the server",data&&data.length?"yes":"no",!!(data&&data.length));
+  }
+  add("Public key saved on the site",vapidPub?"yes":"NO. Make and save the keys",!!vapidPub);
+  $("#phoneCheck").innerHTML='<div class="ai">'+out.join("")+"</div>";
+}
 async function makeKeys(){
   const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign"]);
   const pub=b64u(await crypto.subtle.exportKey("raw",k.publicKey)),priv=(await crypto.subtle.exportKey("jwk",k.privateKey)).d;
