@@ -185,6 +185,20 @@ footer{line-height:1.9}
 .pick .th video{width:100%;height:100%;object-fit:cover}
 @media(max-width:700px){.discovery-panel,.deals-panel{padding:15px;border-radius:19px;margin:13px 0 16px}.mini-feed,.deal-feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mini-media,.deal-media{height:105px}.section-head p{font-size:11px}}
 
+/* Make featured goods the first marketplace section after the hero */
+.deals-panel{margin:18px 0 22px;padding:25px;border:2px solid color-mix(in srgb,var(--sun) 58%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,var(--sun) 25%,var(--s)),color-mix(in srgb,var(--brand) 5%,var(--s)));box-shadow:0 12px 30px rgba(16,55,37,.10)}
+.deals-panel .section-head{margin-bottom:18px}
+.deals-panel .section-head h2{font-size:clamp(25px,3.5vw,32px);margin:5px 0 3px}
+.deals-panel .eyebrow{font-size:11px;color:#936000}
+.deals-panel .deal-mark{width:50px;height:50px;font-size:26px}
+.deals-panel .deal-feed{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.deals-panel .deal-card{border-radius:19px;box-shadow:0 5px 16px rgba(20,55,38,.08)}
+.deals-panel .deal-media{height:150px}
+.deals-panel .deal-info{padding:13px}
+.deals-panel .deal-info b{font-size:14px}
+.deals-panel .deal-info strong{font-size:17px}
+@media(max-width:700px){.deals-panel{margin:13px 0 17px;padding:17px;border-radius:20px}.deals-panel .section-head h2{font-size:24px}.deals-panel .deal-feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.deals-panel .deal-media{height:125px}.deals-panel .deal-info{padding:10px}.deals-panel .deal-info b{font-size:12px}.deals-panel .deal-info strong{font-size:15px}}
+
 /* Targeted fixes: listing photo visibility and dark-mode search text */
 .grid .card .pic{height:210px;aspect-ratio:auto}
 .grid .card .pic img{object-fit:contain;background:var(--s2)}
@@ -311,6 +325,10 @@ footer{line-height:1.9}
     <div class="quick-search"><span>Popular:</span><button type="button" data-quick-search="Electronics">Electronics</button><button type="button" data-quick-search="Food">Food & snacks</button><button type="button" data-quick-search="Shoes">Shoes</button><button type="button" data-quick-search="Books">Books</button></div>
     <div class="hero-foot"><span><b>Discover</b> what’s available</span><span class="hero-foot-sep"></span><span><b>Connect</b> with student sellers</span><span class="hero-foot-sep"></span><span><b>Meet</b> safely on campus</span></div>
   </section>
+    <section class="deals-panel" id="dealsPanel" aria-label="Campus deals">
+      <div class="section-head"><div><span class="eyebrow">CAMPUS FINDS</span><h2>Campus deals & picks</h2><p>Featured listings selected for the Machakos campus community.</p></div><span class="deal-mark">↗</span></div>
+      <div class="deal-feed" id="dealFeed"><div class="feed-empty">Featured campus picks will appear here.</div></div>
+    </section>
   <section id="market">
     <div class="note inst" id="alertNote" hidden><span>Get an alert on your phone when someone messages you.</span><button class="btn pri" id="alertGo" style="padding:6px 14px">Turn on</button><button class="btn" id="alertX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
     <div class="note inst" id="newNote" hidden><span id="newMsg"></span><button class="btn" id="newX" style="padding:6px 10px" aria-label="Dismiss">✕</button></div>
@@ -323,10 +341,6 @@ footer{line-height:1.9}
     <section class="discovery-panel" id="forYouPanel" aria-label="Recommended for you">
       <div class="section-head"><div><span class="eyebrow">PICKED FOR YOU</span><h2>For you</h2><p>Suggestions based on what you save and explore.</p></div><span class="sparkle">✦</span></div>
       <div class="mini-feed" id="forYouFeed"><div class="feed-empty">Explore and save a few listings to personalise your feed.</div></div>
-    </section>
-    <section class="deals-panel" id="dealsPanel" aria-label="Campus deals">
-      <div class="section-head"><div><span class="eyebrow">CAMPUS FINDS</span><h2>Campus deals & picks</h2><p>Featured listings selected for the Machakos campus community.</p></div><span class="deal-mark">↗</span></div>
-      <div class="deal-feed" id="dealFeed"><div class="feed-empty">Featured campus picks will appear here.</div></div>
     </section>
     <main class="grid" id="grid" aria-live="polite"></main>
   </section>
