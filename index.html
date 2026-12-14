@@ -141,6 +141,9 @@ body{background:radial-gradient(ellipse at 85% 2%,rgba(8,127,91,.07),transparent
 .kicker-divider{opacity:.55}
 .hero h1{max-width:760px;font-size:clamp(38px,6.5vw,72px);line-height:.99;letter-spacing:-3.6px;margin:0 0 16px;font-weight:900}
 .hero h1 span{color:#ffdb82}
+.hero h1.hero-brand{font-size:clamp(42px,7.3vw,82px);line-height:.98;letter-spacing:-2.8px;font-weight:1000;text-transform:uppercase;text-shadow:0 2px 0 #063d2d,0 4px 0 #053626,0 7px 0 rgba(2,35,26,.72),0 12px 22px rgba(0,0,0,.28)}
+.hero h1.hero-brand span{color:#ffdb82;text-shadow:0 2px 0 #b87924,0 4px 0 #98601d,0 7px 0 rgba(77,44,10,.7),0 12px 22px rgba(0,0,0,.28)}
+.hero h1.hero-brand strong{display:inline-block;color:#fff;font-weight:1000;text-shadow:0 2px 0 #0b4936,0 4px 0 #073a2b,0 7px 0 rgba(2,35,26,.72),0 12px 22px rgba(0,0,0,.28)}
 .hero .lead{color:#d0e7dc;font-size:clamp(15px,1.8vw,18px);max-width:54ch;margin:0 0 26px}
 .search{max-width:650px;background:#fff;border:1px solid rgba(255,255,255,.55);padding:7px 8px 7px 17px;box-shadow:0 13px 35px rgba(0,0,0,.18);gap:10px}
 .search-mark{font-size:27px;color:#6b8076;line-height:1}.search input{color:#14251d;font-size:15px}.search input::placeholder{color:#84938c}
@@ -156,7 +159,7 @@ dialog{border-radius:25px;box-shadow:0 28px 80px rgba(0,0,0,.25)}.mh{padding:21p
 .dock{background:rgba(8,39,29,.94)!important;backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.10)!important}.dock #dHome{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}.dock #dHome>span:first-child{background:rgba(255,255,255,.15)!important}.dock #dSell{background:linear-gradient(135deg,#ffe08b,#ffc247)!important;box-shadow:0 5px 16px rgba(255,194,71,.23)!important}
 footer{line-height:1.9}
 @keyframes pulseDot{50%{box-shadow:0 0 0 8px rgba(255,209,102,0)}}
-@media(max-width:700px){.hero{margin:15px 0 16px;padding:27px 19px 22px;border-radius:24px}.hero h1{font-size:clamp(38px,10vw,52px);letter-spacing:-2.4px}.hero-kicker{font-size:9px;letter-spacing:1px;margin-bottom:14px}.hero .lead{font-size:14px;line-height:1.5;margin-bottom:19px}.search{padding:5px 6px 5px 12px;gap:5px}.search-mark{font-size:23px}.search input{font-size:13px}.search .btn{padding:10px 12px;font-size:12px}.quick-search{gap:6px;margin-top:12px}.quick-search button{font-size:11px;padding:6px 9px}.hero-foot{gap:8px;margin-top:18px;font-size:10px}.hero-foot-sep{width:3px;height:3px}.grid{gap:11px}.pic{height:128px}.card{border-radius:17px}.cb{padding:11px 10px}.cb h3{font-size:13px}.price{font-size:16px}.meta{font-size:10px}.acts .btn{font-size:11px;min-height:37px}.ad{padding:18px;border-radius:19px}.tabs{padding-top:11px}.bar{margin:9px 1px 11px}}
+@media(max-width:700px){.hero{margin:15px 0 16px;padding:27px 19px 22px;border-radius:24px}.hero h1{font-size:clamp(38px,10vw,52px);letter-spacing:-2.4px}.hero h1.hero-brand{font-size:clamp(39px,10.5vw,56px);letter-spacing:-1.8px}.hero-kicker{font-size:9px;letter-spacing:1px;margin-bottom:14px}.hero .lead{font-size:14px;line-height:1.5;margin-bottom:19px}.search{padding:5px 6px 5px 12px;gap:5px}.search-mark{font-size:23px}.search input{font-size:13px}.search .btn{padding:10px 12px;font-size:12px}.quick-search{gap:6px;margin-top:12px}.quick-search button{font-size:11px;padding:6px 9px}.hero-foot{gap:8px;margin-top:18px;font-size:10px}.hero-foot-sep{width:3px;height:3px}.grid{gap:11px}.pic{height:128px}.card{border-radius:17px}.cb{padding:11px 10px}.cb h3{font-size:13px}.price{font-size:16px}.meta{font-size:10px}.acts .btn{font-size:11px;min-height:37px}.ad{padding:18px;border-radius:19px}.tabs{padding-top:11px}.bar{margin:9px 1px 11px}}
 @media(min-width:701px){.hero{min-height:390px}.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
 @media(prefers-reduced-motion:reduce){.live-dot{animation:none}}
 
@@ -319,7 +322,7 @@ footer{line-height:1.9}
 <div class="wrap">
   <section class="hero">
     <div class="hero-kicker"><span class="live-dot"></span> THE CAMPUS MARKETPLACE <span class="kicker-divider">•</span> MACHAKOS UNIVERSITY</div>
-    <h1>Good finds.<br><span>Right around campus.</span></h1>
+    <h1 class="hero-brand">BUY <span>SELL</span><br><strong>CONNECT</strong></h1>
     <p class="lead">Find books, gadgets, food and student services from people at Machakos University, then message them privately.</p>
     <label class="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="What are you looking for today?" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search <span aria-hidden="true">→</span></button></label>
     <div class="quick-search"><span>Popular:</span><button type="button" data-quick-search="Electronics">Electronics</button><button type="button" data-quick-search="Food">Food & snacks</button><button type="button" data-quick-search="Shoes">Shoes</button><button type="button" data-quick-search="Books">Books</button></div>
