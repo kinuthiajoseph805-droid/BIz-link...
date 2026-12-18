@@ -349,7 +349,7 @@ footer{line-height:1.9}
   </section>
   <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of students at Machakos University. Featured spots are available.</p></div>
     <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a><button class="btn" id="advOpts" type="button">See options</button></div></section>
-  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a id="chanLink" hidden target="_blank" rel="noopener">Join our WhatsApp channel for new listings</a><br><a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a></footer>
+  <footer>BIZ Link, your campus marketplace at Machakos University. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a id="chanLink" hidden target="_blank" rel="noopener">Join our WhatsApp channel for new listings</a><br><a href="#" data-legal="terms">Terms</a>, <a href="#" data-legal="privacy">Privacy policy</a> and <a href="#" data-legal="cookies">Cookie policy</a></footer>
 </div>
 
 <nav class="dock" aria-label="Quick navigation">
@@ -1008,8 +1008,16 @@ privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Deleting chats and messages</h3><p>When you delete a chat or a message for yourself, it disappears from your view. The other student keeps their copy. If you delete a message for everyone, or edit it, we keep the earlier text for a while so that reported chats can be reviewed.</p>
 <h3>Seen marks</h3><p>When you open a chat, the other student can see that their messages were seen.</p>
 <h3>Your choices</h3><p>You can ask us to correct or delete your account and data at any time. Contact us below and we will act on it as soon as we can.</p>
-<h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`};
-document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();$("#legalTitle").textContent=a.dataset.legal==="terms"?"Terms of use":"Privacy policy";$("#legalBody").innerHTML=LEGAL[a.dataset.legal];show("#legalDlg")}});
+<h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`,
+cookies:`<p class="meta">Last updated 18 December 2026</p>
+<h3>About this policy</h3><p>This policy explains how BIZ Link uses cookies and similar browser storage technologies when you visit or use the marketplace.</p>
+<h3>What we use</h3><p>BIZ Link uses essential browser storage to make the site work and remember choices. This includes:</p><ul><li>Authentication and session storage managed by Supabase, so you can sign in and stay signed in.</li><li>Local storage for your theme preference, saved listings, recent-visit information and certain installation or notification prompts.</li><li>Technical browser storage used by the site or your browser to support basic features such as the installable web app.</li></ul>
+<h3>Why we use it</h3><p>These technologies help keep your account session active, remember your preferences and saved listings, and provide the features you request. They are not used by BIZ Link to sell your personal information.</p>
+<h3>Analytics and advertising</h3><p>BIZ Link does not currently use third-party advertising cookies or analytics cookies to track you across other websites. If this changes, this policy will be updated and any consent required by law will be requested.</p>
+<h3>Your choices</h3><p>You can use your browser settings to view, block or delete cookies and clear site data. Blocking essential storage may prevent sign-in or some BIZ Link features from working properly. Clearing site data may also remove saved preferences and listings from that device.</p>
+<h3>Changes to this policy</h3><p>We may update this policy when the site or its use of storage technologies changes. The date at the top shows when it was last updated.</p>
+<h3>Contact</h3><p>For questions about this policy, call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();const titles={terms:"Terms of use",privacy:"Privacy policy",cookies:"Cookie policy"};$("#legalTitle").textContent=titles[a.dataset.legal]||"Legal information";$("#legalBody").innerHTML=LEGAL[a.dataset.legal]||"";show("#legalDlg")}});
 
 /* ---------- item viewer ---------- */
 function openItem(id){
