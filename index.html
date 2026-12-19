@@ -241,6 +241,19 @@ footer{line-height:1.9}
 .admin-nav button b{font-size:12px}
 .admin-nav button small{margin-top:3px;color:var(--mute);font-size:10px}
 #adminBody{min-height:100px}
+.live-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.live-metric{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--s2)}
+.live-metric b{display:block;font-size:25px;line-height:1.2}
+.live-user{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-user-main{min-width:0}
+.live-user-main b{display:block;overflow-wrap:anywhere}
+.live-user-main .meta{overflow-wrap:anywhere}
+.live-state{white-space:nowrap;font-size:11px;font-weight:800}
+.live-state.online{color:#168653}
+.live-state.recent{color:#b07813}
+.live-refresh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:420px){.live-user{align-items:flex-start;flex-direction:column}.live-state{white-space:normal}}
+
 #adminBody>.ai:first-child{margin-top:0}
 .admin-restore{border-color:var(--accent)!important;color:var(--accent)!important;font-weight:800}
 .admin-rejected-note{padding:11px 13px;margin:8px 0 12px;border-radius:12px;background:var(--s2);color:var(--mute);font-size:13px}
@@ -512,6 +525,7 @@ footer{line-height:1.9}
     <button data-a="reports" type="button"><span class="admin-nav-icon">⚑</span><span><b>Reports</b><small>Student concerns</small></span></button>
     <button data-a="banned" type="button"><span class="admin-nav-icon">⊘</span><span><b>Banned</b><small>Restricted accounts</small></span></button>
     <button data-a="stats" type="button"><span class="admin-nav-icon">▥</span><span><b>Analytics</b><small>Marketplace activity</small></span></button>
+    <button data-a="live" type="button"><span class="admin-nav-icon">●</span><span><b>Live activity</b><small>Online and recently active</small></span></button>
     <button data-a="promote" type="button"><span class="admin-nav-icon">↗</span><span><b>Promotion</b><small>Ads and featured items</small></span></button>
     <button data-a="alerts" type="button"><span class="admin-nav-icon">♧</span><span><b>Alerts</b><small>Notification setup</small></span></button>
     <button data-a="verified" type="button"><span class="admin-nav-icon">✓</span><span><b>Verified</b><small>Trusted sellers</small></span></button>
@@ -557,6 +571,60 @@ theme(store.get("biz_theme",matchMedia("(prefers-color-scheme:dark)").matches?"d
 $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
+
+/* ---------- privacy-conscious user presence ---------- */
+let presenceTimer=null,presenceActivity="Browsing marketplace",presenceLastInteraction=Date.now(),presenceWriteAt=0;
+const presenceIntervalMs=45000;
+async function writePresence(interacted=false){
+  if(!me||document.visibilityState==="hidden")return;
+  const now=Date.now();
+  if(interacted)presenceLastInteraction=now;
+  if(!interacted&&now-presenceWriteAt<30000)return;
+  presenceWriteAt=now;
+  const row={
+    user_id:me.id,
+    last_seen:new Date(now).toISOString(),
+    last_interaction:new Date(presenceLastInteraction).toISOString(),
+    activity:presenceActivity
+  };
+  const {error}=await sb.from("user_presence").upsert(row,{onConflict:"user_id"});
+  if(error && !/user_presence|schema cache|relation/i.test(error.message||""))console.warn("Presence update failed:",error.message);
+}
+function stopPresence(userId){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+  if(userId)sb.from("user_presence").delete().eq("user_id",userId).then(()=>{});
+}
+function startPresence(){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+  if(!me)return;
+  presenceActivity="Browsing marketplace";
+  presenceLastInteraction=Date.now();
+  presenceWriteAt=0;
+  writePresence(true);
+  presenceTimer=setInterval(()=>writePresence(false),presenceIntervalMs);
+}
+function setPresenceActivity(label){
+  if(!me)return;
+  presenceActivity=label;
+  writePresence(true);
+}
+document.addEventListener("click",e=>{
+  if(!me)return;
+  const t=e.target.closest("button,a,[data-open]");
+  if(!t)return;
+  if(t.matches("#msgBtn,#dMsg,[data-enq]"))setPresenceActivity("Using messages");
+  else if(t.matches("#sellBtn,#dSell,#sellGo"))setPresenceActivity("Creating a listing");
+  else if(t.matches("#authBtn,#dAcct"))setPresenceActivity("Managing account");
+  else if(t.matches("[data-open],[data-open2]"))setPresenceActivity("Viewing a listing");
+  else setPresenceActivity("Browsing marketplace");
+},true);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&me)writePresence(true);
+});
+window.addEventListener("pagehide",()=>{
+  if(me)sb.from("user_presence").delete().eq("user_id",me.id).then(()=>{});
+});
+
 let isAdmin=false,adminTab="pending",repTarget=null,loaded=false,more=false,wanted=[],vapidPub=null;const repMap={},adMap={},pendMap={},PAGE=24,nameCache={};
 const nameOf=id=>nameCache[id]||"Student";
 const verified=new Set();
@@ -683,7 +751,7 @@ $("#authForm").onsubmit=async e=>{
 };
 async function account(){if(!me)return openAuth();if(confirm("Sign out of BIZ Link?")){await sb.auth.signOut();toast("You have signed out.")}}
 $("#authBtn").onclick=account;$("#dAcct").onclick=account;
-function setSession(s){me=s?.user||null;$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings();alertBanner();if(location.hash==="#chats"&&me){history.replaceState(null,"",location.pathname+location.search);openMessages()}},0)}
+function setSession(s){const previousId=me?.id||null;me=s?.user||null;if(previousId&&previousId!==me?.id)stopPresence(previousId);if(me)startPresence();$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings();alertBanner();if(location.hash==="#chats"&&me){history.replaceState(null,"",location.pathname+location.search);openMessages()}},0)}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>show("#newPwDlg"),0);setSession(s)});
 setSession((await sb.auth.getSession()).data.session);
 
@@ -1083,6 +1151,7 @@ privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>If you add a phone number and choose to share it, other signed-in students can see it on your listings. People who are not signed in never see it. You can remove it at any time.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
 <h3>Automated checks</h3><p>New listings may be checked automatically by simple rules, such as the price, the wording and whether there is a photo. These checks never read your messages. A person reviews anything that looks unclear.</p>
+<h3>Online activity</h3><p>When you are signed in, BIZ Link records a short-lived presence signal, your last activity time and a broad activity label (such as browsing the marketplace or using messages). The admin can view this information to understand platform usage and support the service. It is not used to read private message contents or track your precise location. Presence records are refreshed while you use the site and are removed when you sign out or leave the page; inactive records stop appearing in the live view.</p>
 <h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
 <h3>Deleting chats and messages</h3><p>When you delete a chat or a message for yourself, it disappears from your view. The other student keeps their copy. If you delete a message for everyone, or edit it, we keep the earlier text for a while so that reported chats can be reviewed.</p>
 <h3>Seen marks</h3><p>When you open a chat, the other student can see that their messages were seen.</p>
@@ -1234,6 +1303,25 @@ async function adminDraw(){
     box.innerHTML='<p class="meta">To verify a seller, open one of their listings and tap Verify seller.</p>'+(data.length?data.map(r=>`<div class="ai"><b>${esc(nameOf(r.user_id))} ${VB}</b><div class="meta">Since ${new Date(r.verified_at).toLocaleDateString()}${r.note?". "+esc(r.note):""}</div><div class="row"><button class="btn" data-unvf="${esc(r.user_id)}">Remove verification</button></div></div>`).join(""):'<p class="meta">Nobody is verified yet.</p>');
   }else if(adminTab==="alerts"){
     box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div class="row" style="margin-top:10px"><button class="btn" id="vapidCheck">Check this phone</button></div><div id="phoneCheck"></div><div id="vapidOut"></div>`;
+  }else if(adminTab==="live"){
+    if(!isAdmin)return box.innerHTML='<p class="meta">Admin access is required to view live activity.</p>';
+    const {data,error}=await sb.from("user_presence").select("user_id,last_seen,last_interaction,activity").order("last_seen",{ascending:false}).limit(150);
+    if(error)return box.innerHTML=`<div class="note">Live activity is not configured yet. Run the supplied Supabase SQL setup once, then refresh this section.<br><span class="meta">${esc(error.message)}</span></div>`;
+    const now=Date.now(),onlineMs=2*60*1000,recentMs=5*60*1000;
+    const rows=(data||[]).map(r=>({...r,seenAt:Date.parse(r.last_seen||0),interactedAt:Date.parse(r.last_interaction||0)}))
+      .filter(r=>Number.isFinite(r.interactedAt)&&now-r.interactedAt<=recentMs)
+      .sort((a,b)=>b.interactedAt-a.interactedAt);
+    await loadNames(rows.map(r=>r.user_id));
+    const online=rows.filter(r=>now-r.seenAt<=onlineMs&&now-r.interactedAt<=recentMs);
+    const recent=rows.filter(r=>now-r.interactedAt>onlineMs||now-r.seenAt>onlineMs);
+    const ago=ms=>{const m=Math.max(0,Math.floor(ms/60000));return m<1?"Just now":m+" min ago"};
+    const cards=rows.length?rows.map(r=>{
+      const isOnline=now-r.seenAt<=onlineMs&&now-r.interactedAt<=recentMs;
+      return `<div class="ai live-user"><div class="live-user-main"><b>${esc(nameOf(r.user_id))}</b><div class="meta">${esc(r.activity||"Browsing marketplace")} · Last activity ${ago(now-r.interactedAt)}</div></div><span class="live-state ${isOnline?"online":"recent"}">${isOnline?"● Online":"Recently active"}</span></div>`;
+    }).join(""):'<div class="empty"><b>No recent activity</b>Signed-in users will appear here when they use BIZ Link.</div>';
+    box.innerHTML=`<div class="live-refresh"><div><b>Live activity</b><div class="meta">Updates automatically every 30 seconds. Online = heartbeat within 2 minutes; recent = interaction within 5 minutes.</div></div><button class="btn" id="liveRefresh" type="button">Refresh now</button></div>
+      <div class="live-metrics"><div class="live-metric"><div class="meta">Currently online</div><b>${online.length}</b></div><div class="live-metric"><div class="meta">Recently active</div><b>${recent.length}</b></div></div>
+      <h3 style="margin:16px 0 8px">People active in the last 5 minutes</h3>${cards}`;
   }else if(adminTab==="stats"){
     const {data,error}=await sb.rpc("admin_stats");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -1244,9 +1332,11 @@ async function adminDraw(){
     box.innerHTML=data.length?data.map(u=>`<div class="ai"><b>Student ${short(u.user_id)}</b><div class="meta">${esc(u.reason||"No reason given")}</div><div class="row"><button class="btn" data-unban="${u.user_id}">Unban</button></div></div>`).join(""):'<p class="meta">Nobody is banned.</p>';
   }
 }
+setInterval(()=>{if(adminTab==="live"&&$("#adminDlg").open)adminDraw()},30000);
 $("#adminBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
   const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
+  if(b.id==="liveRefresh")return adminDraw();
   if(b.id==="vapidGen")return makeKeys();
   if(b.id==="vapidCheck")return checkPhone();
   if(b.id==="vapidSave")return saveVapid();
