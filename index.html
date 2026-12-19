@@ -54,6 +54,7 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.04;letter-spacing:-2.4px;margin:
 .sk i{display:block;height:14px;border-radius:7px;margin:6px 0}@keyframes sh{to{background-position:-300% 0}}
 .empty{grid-column:1/-1;text-align:center;padding:44px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:18px}
 .note{background:color-mix(in srgb,var(--sun) 20%,var(--s));border:1px solid color-mix(in srgb,var(--sun) 60%,var(--line));border-radius:12px;padding:10px 13px;font-size:13px;margin:10px 0}
+.var-row{display:grid;grid-template-columns:1fr 120px 36px;gap:8px;margin-bottom:8px}.varlist{display:grid;gap:6px;margin:8px 0 4px}.varline{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--s2);font-size:14px}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:13px}footer a{color:var(--brand);font-weight:700}
 dialog{border:1px solid var(--line);border-radius:22px;background:var(--s);color:var(--ink);padding:0;width:min(520px,calc(100% - 24px));max-height:90vh;box-shadow:var(--sh)}
 dialog[open]{animation:pop .2s ease-out}dialog::backdrop{background:#04120b99;backdrop-filter:blur(4px)}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
@@ -650,6 +651,7 @@ svg {
     <div class="two"><div class="f"><label for="iCat">Category</label><select id="iCat"></select><div class="meta" id="catHint" hidden></div></div>
     <div class="f" id="condF"><label for="iCond">Condition</label><select id="iCond"><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option></select></div></div>
     <label class="chk" style="margin:0 0 12px"><input type="checkbox" id="iNeg"><span>The price is negotiable</span></label>
+    <div class="f"><label>Options with a different price (optional)</label><div id="iVarBox"></div><button class="btn" type="button" id="iVarAdd">＋ Add option</button><div class="meta">Example: Large at +KSh 200. The price above is the starting price. Use 0 when the price is the same.</div></div>
     <div class="f"><label for="iMeet">Where can buyers meet you?</label><input id="iMeet" required placeholder="e.g. Main gate or Hostel B"></div>
     <div class="f"><label for="iDesc">Details</label><textarea id="iDesc" rows="3" maxlength="300" placeholder="Condition, what is included, when you are free"></textarea></div>
     <div class="f"><label>Photos or short videos (up to 4 files)</label><div class="pick" id="pick"><button type="button" class="add" id="addPhoto">＋ Add media</button></div><input id="photoIn" type="file" accept="image/*,video/mp4,video/webm" multiple hidden><div class="meta">Videos: MP4 or WebM, up to 15 MB each. Short clips work best.</div></div>
@@ -693,6 +695,7 @@ svg {
   <div class="f"><label for="eCat">Category</label><select id="eCat"></select></div></div>
   <div class="f" id="eCondF"><label for="eCond">Condition</label><select id="eCond"><option>New</option><option>Used - like new</option><option>Used - good</option><option>Used - fair</option></select></div>
   <label class="chk" style="margin:0 0 12px"><input type="checkbox" id="eNeg"><span>The price is negotiable</span></label>
+  <div class="f"><label>Options with a different price (optional)</label><div id="eVarBox"></div><button class="btn" type="button" id="eVarAdd">＋ Add option</button><div class="meta">Example: Large at +KSh 200. The price above is the starting price. Use 0 when the price is the same.</div></div>
   <div class="f"><label for="eMeet">Where can buyers meet you?</label><input id="eMeet" required></div>
   <div class="f"><label for="eDesc">Details</label><textarea id="eDesc" rows="3" maxlength="300"></textarea></div>
   <div class="note">After you save, the listing is checked again before it goes live.</div>
@@ -829,7 +832,7 @@ const visitAt=store.get("biz_last_visit",0);store.set("biz_last_visit",Date.now(
 const isNew=x=>visitAt>0&&!!x.created&&Date.parse(x.created)>visitAt&&x.status==="active"&&(!me||x.seller_id!==me.id);
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
 let listings=[],type="All",cat="All",demo=false,saved=new Set(store.get("biz_saved",[]));
-const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,expires:r.expires_at,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],verified:r.seller_verified===true||r.is_verified===true,emoji:EMOJI[r[COL.category]]||"🛍️"});
+const fromRow=r=>({id:r.id,seller_id:r[COL.seller]??r.user_id??r.owner_id??null,type:TYPES[r[COL.type]]||"Products",status:r.status,negotiable:!!r.is_negotiable,featured:!!r.is_featured,aiNote:r.ai_note,expires:r.expires_at,name:r[COL.title]??r.name??"Untitled",price:Number(r[COL.price])||0,category:r[COL.category]||"Other",condition:r[COL.condition],meet:r[COL.meet]??r.meet,details:r[COL.details]??r.details,created:r.created_at||"",images:Array.isArray(r.image_paths)?r.image_paths:[],variants:Array.isArray(r.variants)?r.variants:[],verified:r.seller_verified===true||r.is_verified===true,emoji:EMOJI[r[COL.category]]||"🛍️"});
 async function loadListings(append){
   if(type==="Wanted")return loadWanted(append);
   if(!append)$("#grid").innerHTML=Array(6).fill('<article class="card sk"><div class="pic"></div><div class="cb"><i></i><i style="width:50%"></i><i style="width:80%"></i></div></article>').join("");
@@ -987,7 +990,8 @@ $("#photoIn").onchange=async e=>{
   e.target.value="";drawPick();
 };
 $("#sellForm").onsubmit=async e=>{
-  e.preventDefault();const b=$("#sellGo");busy(b,true,"Publishing…");
+  e.preventDefault();let variants;try{variants=optRead($("#iVarBox"),Number($("#iPrice").value))}catch(err){return toast(err.message,"err")}
+  const b=$("#sellGo");busy(b,true,"Publishing…");
   const row={[COL.seller]:me.id,[COL.title]:$("#iName").value.trim(),[COL.price]:Number($("#iPrice").value),[COL.type]:TYPEVAL[$("#iType").value],[COL.category]:$("#iCat").value,[COL.meet]:$("#iMeet").value.trim(),[COL.details]:$("#iDesc").value.trim(),is_negotiable:$("#iNeg").checked};
   if($("#iType").value==="Products")row[COL.condition]=$("#iCond").value;
   const paths=[];
@@ -999,11 +1003,12 @@ $("#sellForm").onsubmit=async e=>{
     paths.push(path);
   }
   if(paths.length)row.image_paths=paths;
+  if(variants.length)row.variants=variants;
   const {error}=await sb.from("listings").insert(row);
   busy(b,false,"Publish listing");
   if(error)return toast("Could not publish: "+([error.message,error.details,error.hint].filter(Boolean).join(" ")||error.code||"unknown error"),"err");
   photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];drawPick();
-  $("#sellForm").reset();fillCats();$("#sellDlg").close();type=TYPES[row[COL.type]];cat="All";tabs();await loadListings();toast("Sent for approval. Your listing goes live once the admin approves it.");
+  $("#sellForm").reset();$("#iVarBox").innerHTML="";fillCats();$("#sellDlg").close();type=TYPES[row[COL.type]];cat="All";tabs();await loadListings();toast("Sent for approval. Your listing goes live once the admin approves it.");
 };
 
 /* ---------- messaging ---------- */
@@ -1298,20 +1303,53 @@ async function closeWanted(id,st){
   toast(st==="found"?"Great. Marked as found.":"Request removed.");loadWanted();
 }
 
+/* ---------- options with a price difference ---------- */
+const OPT_MAX=10;
+function optRow(box,name="",diff=""){
+  const d=document.createElement("div");d.className="var-row";
+  d.innerHTML=`<input class="vn" maxlength="30" placeholder="e.g. Large" aria-label="Option name" value="${esc(name)}"><input class="vd" type="number" step="1" placeholder="+/- KSh" aria-label="Price difference in KSh" value="${esc(diff)}"><button class="x" type="button" aria-label="Remove option">✕</button>`;
+  d.querySelector("button").onclick=()=>d.remove();box.append(d);
+}
+function optSet(box,list){box.innerHTML="";(list||[]).forEach(v=>optRow(box,v.name,v.diff))}
+function optRead(box,base){
+  const out=[];
+  for(const r of box.querySelectorAll(".var-row")){
+    const name=r.querySelector(".vn").value.trim(),raw=r.querySelector(".vd").value.trim();
+    if(!name&&!raw)continue;
+    if(!name)throw new Error("Give each option a name, for example Large.");
+    if(raw==="")throw new Error(`Enter the price difference for “${name}”. Use 0 if the price is the same.`);
+    const diff=Math.round(Number(raw));
+    if(!Number.isFinite(diff))throw new Error(`The price difference for “${name}” must be a number.`);
+    if(base+diff<0)throw new Error(`“${name}” would cost less than KSh 0. Check its price difference.`);
+    out.push({name,diff});
+  }
+  if(out.length>OPT_MAX)throw new Error(`Use up to ${OPT_MAX} options.`);
+  return out;
+}
+function optAdd(box){if(box.children.length>=OPT_MAX)return toast(`Use up to ${OPT_MAX} options.`,"err");optRow(box)}
+$("#iVarAdd").onclick=()=>optAdd($("#iVarBox"));
+$("#eVarAdd").onclick=()=>optAdd($("#eVarBox"));
+
 /* ---------- edit my listing ---------- */
 const mineMap={};let editId=null;
 function openEdit(id){
   const x=mineMap[id];if(!x)return;editId=id;
-  $("#eName").value=x.name;$("#ePrice").value=x.price;$("#eMeet").value=x.meet||"";$("#eDesc").value=x.details||"";$("#eNeg").checked=!!x.negotiable;
+  $("#eName").value=x.name;$("#ePrice").value=x.price;$("#eMeet").value=x.meet||"";$("#eDesc").value=x.details||"";$("#eNeg").checked=!!x.negotiable;optSet($("#eVarBox"),x.variants);
   $("#eCat").innerHTML=[...new Set([...(CATS[x.type]||[]),x.category])].map(c=>`<option${c===x.category?" selected":""}>${esc(c)}</option>`).join("");
   $("#eCondF").hidden=x.type!=="Products";if(x.condition)$("#eCond").value=x.condition;
   show("#editDlg");
 }
 $("#editForm").onsubmit=async e=>{
-  e.preventDefault();const x=mineMap[editId];if(!x)return;const b=$("#eGo");busy(b,true,"Saving…");
+  e.preventDefault();const x=mineMap[editId];if(!x)return;
+  let vars;try{vars=optRead($("#eVarBox"),Number($("#ePrice").value))}catch(err){return toast(err.message,"err")}
+  const b=$("#eGo");busy(b,true,"Saving…");
   const {error}=await sb.rpc("update_my_listing",{p_id:String(editId),p_title:$("#eName").value.trim(),p_description:$("#eDesc").value.trim(),p_price:Number($("#ePrice").value),p_category:$("#eCat").value,p_condition:x.type==="Products"?$("#eCond").value:(x.condition||null),p_location:$("#eMeet").value.trim(),p_negotiable:$("#eNeg").checked});
+  if(error){busy(b,false,"Save changes");return toast("Could not save: "+error.message,"err")}
+  if(vars.length||x.variants?.length){
+    const {error:ve}=await sb.rpc("set_my_listing_variants",{p_id:String(editId),p_variants:vars});
+    if(ve){busy(b,false,"Save changes");return toast("Details saved, but the options were not: "+ve.message,"err")}
+  }
   busy(b,false,"Save changes");
-  if(error)return toast("Could not save: "+error.message,"err");
   $("#editDlg").close();toast("Saved. It goes live again once it passes the checks.");openMine();loadListings();
 };
 
@@ -1355,7 +1393,7 @@ function openItem(id){
   const imgs=x.images.map(photoUrl),first=x.images[0];
   const firstMedia=first?(isVideoPath(first)?`<video class="big" id="bigVideo" src="${esc(photoUrl(first))}" controls playsinline preload="metadata"></video>`:`<img class="big" id="bigImg" src="${esc(photoUrl(first))}" alt="${esc(x.name)}">`):`<div class="noimg">${x.emoji}</div>`;
   $("#itBody").innerHTML=(x.images.length?firstMedia+(x.images.length>1?`<div class="thumbs">${x.images.map((p,i)=>isVideoPath(p)?`<button type="button" data-media-thumb="${i}" class="${i?"":"on"}">▶ Video ${i+1}</button>`:`<img src="${esc(photoUrl(p))}" data-media-thumb="${i}" class="${i?"":"on"}" alt="Photo ${i+1}">`).join("")}</div>`:""):firstMedia)
-   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div><div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}${vtick(x.seller_id)}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
+   +`<div class="price" style="margin-top:12px">${ksh(x.price)}${x.negotiable?" (negotiable)":""}</div>${x.variants?.length?`<div class="varlist">${x.variants.map(v=>`<div class="varline"><span>${esc(v.name)}</span><b>${ksh(x.price+v.diff)}</b></div>`).join("")}</div>`:""}<div class="meta">${esc([x.category,x.condition,x.meet].filter(Boolean).join(", "))}</div>${x.seller_id?`<div class="meta">Seller: ${esc(nameOf(x.seller_id))}${vtick(x.seller_id)}</div>`:""}<p>${esc(x.details||"No extra details. Message the seller to ask.")}</p>`
    +`<div class="row"><button class="btn pri" data-enq2="${esc(x.id)}">Message seller</button><button class="btn" data-save2="${esc(x.id)}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div><div class="row" id="phoneRow" style="margin-top:8px"></div>`
    +(x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep2="${esc(x.id)}">Report this listing</button>`:"")
    +(isAdmin?`<div class="meta" style="margin-top:14px">Fix type and category (admin)</div><div class="two"><select id="fixType">${["Products","Services","Businesses"].map(t=>`<option value="${t}"${t===x.type?" selected":""}>${t}</option>`).join("")}</select><select id="fixCat">${[...new Set([...(CATS[x.type]||[]),x.category])].map(c=>`<option${c===x.category?" selected":""}>${esc(c)}</option>`).join("")}</select></div>${x.seller_id&&x.seller_id!==me.id?`<label class="chk"><input type="checkbox" id="fixTell" checked><span>Tell the seller in a chat message</span></label>`:""}<div class="row"><button class="btn pri" data-fix="${esc(x.id)}">Save changes</button></div>`:"")
