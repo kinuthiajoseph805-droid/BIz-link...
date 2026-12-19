@@ -306,6 +306,74 @@ footer{line-height:1.9}
 
 </style>
 
+<style id="bizlink-fullscreen-messaging">
+/* Full-screen messaging workspace: fixed viewport, no horizontal drift. */
+#msgDlg[open]{
+  position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100vh;height:100dvh;
+  max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;
+  display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  box-shadow:none;overscroll-behavior:contain;isolation:isolate
+}
+#msgDlg::backdrop{background:var(--bg);backdrop-filter:none}
+#msgDlg .mh{
+  flex:0 0 auto;min-height:66px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  background:linear-gradient(105deg,#082f25 0%,#07543d 55%,#087f5b 100%);color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 3px 14px rgba(0,0,0,.12)
+}
+#msgDlg .mh h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;letter-spacing:-.35px}
+#msgDlg .mh .x{flex:0 0 40px;width:40px;height:40px;background:#ffffff1c;border-color:#ffffff40;color:#fff}
+#msgDlg .mb{
+  flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:0;
+  display:flex;flex-direction:column;overflow:hidden
+}
+#msgDlg #inboxV,#msgDlg #threadV{
+  flex:1 1 auto;min-height:0;min-width:0;width:100%;max-width:1100px;margin:0 auto;
+  padding:16px clamp(12px,2.4vw,28px) calc(16px + env(safe-area-inset-bottom));
+  overflow:hidden;box-sizing:border-box
+}
+#msgDlg #inboxV:not([hidden]){display:flex;flex-direction:column}
+#msgDlg #inbox{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 3px 18px;gap:10px;scrollbar-gutter:stable}
+#msgDlg .convo{width:100%;max-width:100%;min-width:0;padding:15px;border-radius:16px;gap:12px;align-items:center;box-shadow:0 2px 9px rgba(10,45,28,.035)}
+#msgDlg .convo .t{min-width:0;overflow:hidden}
+#msgDlg .convo .t b,#msgDlg .convo .t span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msgDlg #threadV:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#msgDlg #threadV>.row{flex:0 0 auto;min-width:0;margin:0;gap:8px;flex-wrap:wrap}
+#msgDlg #threadV>.row .btn{min-width:0;flex:1 1 auto}
+#msgDlg #chat{
+  flex:1 1 auto;min-height:0;height:auto;max-height:none;width:100%;min-width:0;
+  margin:0;padding:clamp(12px,2vw,22px);border:1px solid var(--line);border-radius:17px;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable
+}
+#msgDlg .msg{max-width:min(78%,680px);min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#msgDlg .send{flex:0 0 auto;width:100%;min-width:0;align-items:flex-end;padding:8px 0 max(2px,env(safe-area-inset-bottom));gap:9px}
+#msgDlg .send textarea{flex:1 1 auto;min-width:0;max-height:130px;resize:none;overflow-y:auto;border-radius:15px;background:var(--s);}
+#msgDlg .send .btn{flex:0 0 auto;min-height:46px;padding:10px 18px;border-radius:14px}
+#msgDlg #starters{flex:0 0 auto;max-width:100%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;padding:2px 0 5px;scrollbar-width:thin}
+#msgDlg #starters .chip{flex:0 0 auto}
+#msgDlg .empty{margin:8px 0}
+@media(max-width:700px){
+  #msgDlg .mh{min-height:60px;padding-top:max(9px,env(safe-area-inset-top));padding-bottom:9px}
+  #msgDlg .mb{padding-bottom:env(safe-area-inset-bottom)}
+  #msgDlg #inboxV,#msgDlg #threadV{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+  #msgDlg #inbox{gap:8px;padding:2px 1px 12px}
+  #msgDlg .convo{padding:12px 10px;gap:9px;border-radius:14px}
+  #msgDlg .av{width:40px;height:40px}
+  #msgDlg .convo .t span{font-size:12px}
+  #msgDlg #threadV{gap:8px}
+  #msgDlg #threadV>.row{display:flex;gap:6px}
+  #msgDlg #threadV>.row .btn{padding:8px 7px;font-size:12px}
+  #msgDlg #chat{padding:12px 9px;border-radius:13px}
+  #msgDlg .msg{max-width:88%;padding:9px 11px}
+  #msgDlg .send{gap:7px}
+  #msgDlg .send textarea{font-size:16px;padding:11px 12px}
+  #msgDlg .send .btn{padding:9px 13px;min-height:44px}
+}
+@media(min-width:701px){
+  #msgDlg #inboxV,#msgDlg #threadV{padding-top:22px;padding-bottom:22px}
+  #msgDlg .convo{padding:17px 18px}
+}
+@media(prefers-reduced-motion:reduce){#msgDlg[open]{animation:none}}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -560,14 +628,14 @@ function draw(){
   const rows=listings.filter(x=>!isExpired(x));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
   drawDiscovery(rows);
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}${me&&(x.seller_id===me.id||isAdmin)?`<button class="rep" data-remove-listing="${esc(x.id)}" style="color:var(--bad);font-weight:800">Remove from home page</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;if(c!=="All"){const p=store.get("biz_interest_categories",[]);store.set("biz_interest_categories",[c,...p.filter(v=>v!==c)].slice(0,8))}tabs();loadListings()}};
 let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>loadListings(),300)};$("#goBtn").onclick=()=>{loadListings();$("#market").scrollIntoView()};
 document.querySelector(".quick-search")?.addEventListener("click",e=>{const b=e.target.closest("[data-quick-search]");if(!b)return;$("#q").value=b.dataset.quickSearch;loadListings();$("#market").scrollIntoView({behavior:"smooth",block:"start"})});
 ["forYouFeed","dealFeed"].forEach(id=>$("#"+id).addEventListener("click",e=>{const card=e.target.closest("[data-open]");if(!card)return;const item=listings.find(x=>String(x.id)===card.dataset.open);if(item){const v=store.get("biz_viewed_categories",[]);store.set("biz_viewed_categories",[item.category,...v.filter(c=>c!==item.category)].slice(0,8));openItem(item.id)}}));
-$("#grid").onclick=e=>{
+$("#grid").onclick=async e=>{
   const o=e.target.closest("[data-open]");
   if(o&&!e.target.closest("button"))return openItem(o.dataset.open);
   const b=e.target.closest("button");if(!b)return;
@@ -578,6 +646,17 @@ $("#grid").onclick=e=>{
   if(b.dataset.wrep){const w=wanted.find(x=>String(x.id)===b.dataset.wrep);if(w)report({listing_id:"wanted:"+w.id,reported_user:w.owner_id});return}
   if(b.dataset.wfound||b.dataset.wdel){closeWanted(b.dataset.wfound||b.dataset.wdel,b.dataset.wfound?"found":"closed");return}
   if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
+  if(b.dataset.removeListing){
+    const x=listings.find(y=>String(y.id)===b.dataset.removeListing);if(!x)return;
+    if(!(me&&(x.seller_id===me.id||isAdmin)))return toast("You are not allowed to remove this listing.","err");
+    if(!confirm("Remove “"+x.name+"” from the home page? It will be archived, not permanently erased."))return;
+    const result=x.seller_id===me.id
+      ?await sb.rpc("set_my_listing_status",{p_id:String(x.id),p_status:"archived"})
+      :await sb.from("listings").update({status:"archived"}).eq("id",x.id);
+    if(result.error)return toast("Could not remove listing: "+result.error.message,"err");
+    listings=listings.filter(y=>String(y.id)!==String(x.id));
+    toast("Listing removed from the home page.");draw();loadListings();return;
+  }
   if(b.dataset.enq)enquire(listings.find(x=>String(x.id)===b.dataset.enq));
   if(b.dataset.rep){const x=listings.find(y=>String(y.id)===b.dataset.rep);if(x)report({listing_id:String(x.id),reported_user:x.seller_id})}
 };
