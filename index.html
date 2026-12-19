@@ -387,6 +387,196 @@ footer{line-height:1.9}
 }
 @media(prefers-reduced-motion:reduce){#msgDlg[open]{animation:none}}
 </style>
+
+<style id="bizlink-mobile-horizontal-overflow-fix">
+/* Keep the page and every responsive layout inside the device viewport. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+body {
+  min-width: 0;
+}
+.wrap {
+  width: 100%;
+  min-width: 0;
+}
+.top,
+.top .wrap,
+.nav,
+.hero,
+#market,
+.grid,
+.card,
+.cb,
+.discovery-panel,
+.deals-panel,
+.ad,
+footer {
+  min-width: 0;
+  max-width: 100%;
+}
+.top .wrap {
+  flex-wrap: wrap;
+}
+.brand {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.nav {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.grid,
+.mini-feed,
+.deal-feed {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid > *,
+.mini-feed > *,
+.deal-feed > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.card,
+.mini-card,
+.deal-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.card img,
+.card video,
+.mini-card img,
+.mini-card video,
+.deal-card img,
+.deal-card video,
+.pic img,
+.pic video {
+  max-width: 100%;
+}
+.cb h3,
+.cb .meta,
+.cb .desc,
+.mini-info,
+.deal-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.acts {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.acts .btn {
+  min-width: 0;
+}
+.search {
+  width: 100%;
+  min-width: 0;
+}
+.search input {
+  min-width: 0;
+}
+.tabs {
+  max-width: 100%;
+  min-width: 0;
+}
+.dock {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dock button {
+  min-width: 0;
+}
+img,
+video,
+iframe,
+canvas,
+svg {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .top .wrap {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .brand {
+    flex: 0 1 auto;
+    font-size: clamp(17px, 5vw, 22px);
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .nav {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+  .nav .btn {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .grid .card {
+    width: 100%;
+  }
+  .grid .card .pic {
+    width: 100%;
+    min-width: 0;
+  }
+  .acts .btn {
+    flex: 1 1 0;
+  }
+  .dock {
+    left: 0;
+    right: 0;
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 360px) {
+  .top .wrap {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .nav .btn {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .wrap {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="top"><div class="wrap">
