@@ -522,6 +522,8 @@ footer{line-height:1.9}
   <nav class="admin-nav" id="adminSeg" aria-label="Admin sections">
     <button class="on" data-a="pending" type="button"><span class="admin-nav-icon">✓</span><span><b>Approvals</b><small>Review new listings</small></span></button>
     <button data-a="rejected" type="button"><span class="admin-nav-icon">↶</span><span><b>Rejected</b><small>Restore mistakes</small></span></button>
+    <button data-a="manage" type="button"><span class="admin-nav-icon">▤</span><span><b>Listings</b><small>Hide live listings</small></span></button>
+    <button data-a="hidden" type="button"><span class="admin-nav-icon">◌</span><span><b>Hidden listings</b><small>Restore to marketplace</small></span></button>
     <button data-a="reports" type="button"><span class="admin-nav-icon">⚑</span><span><b>Reports</b><small>Student concerns</small></span></button>
     <button data-a="banned" type="button"><span class="admin-nav-icon">⊘</span><span><b>Banned</b><small>Restricted accounts</small></span></button>
     <button data-a="stats" type="button"><span class="admin-nav-icon">▥</span><span><b>Analytics</b><small>Marketplace activity</small></span></button>
@@ -648,7 +650,7 @@ async function loadListings(append){
     let qy=sb.from(tbl).select("*");
     if(tbl==="listings_ranked")qy=qy.order("is_featured",{ascending:false});
     qy=qy.order("created_at",{ascending:false}).range(from,from+PAGE-1);
-    qy=qy.or(me?`status.eq.active,owner_id.eq.${me.id}`:"status.eq.active");
+    qy=qy.eq("status","active");
     if(type!=="All")qy=qy.eq(COL.type,TYPEVAL[type]);
     if(cat!=="All")qy=qy.eq(COL.category,cat);
     if(t)qy=qy.ilike(COL.title,"%"+t+"%");
@@ -696,7 +698,7 @@ function draw(){
   const rows=listings.filter(x=>!isExpired(x));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
   drawDiscovery(rows);
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}${me&&(x.seller_id===me.id||isAdmin)?`<button class="rep" data-remove-listing="${esc(x.id)}" style="color:var(--bad);font-weight:800">Remove from home page</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Campus")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your campus find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;if(c!=="All"){const p=store.get("biz_interest_categories",[]);store.set("biz_interest_categories",[c,...p.filter(v=>v!==c)].slice(0,8))}tabs();loadListings()}};
@@ -714,17 +716,6 @@ $("#grid").onclick=async e=>{
   if(b.dataset.wrep){const w=wanted.find(x=>String(x.id)===b.dataset.wrep);if(w)report({listing_id:"wanted:"+w.id,reported_user:w.owner_id});return}
   if(b.dataset.wfound||b.dataset.wdel){closeWanted(b.dataset.wfound||b.dataset.wdel,b.dataset.wfound?"found":"closed");return}
   if(b.dataset.save){const id=b.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("biz_saved",[...saved]);draw()}
-  if(b.dataset.removeListing){
-    const x=listings.find(y=>String(y.id)===b.dataset.removeListing);if(!x)return;
-    if(!(me&&(x.seller_id===me.id||isAdmin)))return toast("You are not allowed to remove this listing.","err");
-    if(!confirm("Remove “"+x.name+"” from the home page? It will be archived, not permanently erased."))return;
-    const result=x.seller_id===me.id
-      ?await sb.rpc("set_my_listing_status",{p_id:String(x.id),p_status:"archived"})
-      :await sb.from("listings").update({status:"archived"}).eq("id",x.id);
-    if(result.error)return toast("Could not remove listing: "+result.error.message,"err");
-    listings=listings.filter(y=>String(y.id)!==String(x.id));
-    toast("Listing removed from the home page.");draw();loadListings();return;
-  }
   if(b.dataset.enq)enquire(listings.find(x=>String(x.id)===b.dataset.enq));
   if(b.dataset.rep){const x=listings.find(y=>String(y.id)===b.dataset.rep);if(x)report({listing_id:String(x.id),reported_user:x.seller_id})}
 };
@@ -1276,6 +1267,16 @@ async function adminDraw(){
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
     (data||[]).forEach(r=>{pendMap[r.id]=fromRow(r)});
     box.innerHTML='<div class="admin-rejected-note">Rejected listings stay hidden from the marketplace. If one was rejected by mistake, restore it to the approval queue. Restoring does not publish it automatically.</div>'+((data||[]).length?(data||[]).map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)} · ${esc(x.category)} · ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri admin-restore" data-restore="${esc(x.id)}">Restore to approvals</button><button class="btn" data-open2="${esc(x.id)}">View listing</button></div></div>`).join(""):'<p class="meta">There are no rejected listings.</p>');
+  }else if(adminTab==="manage"){
+    const {data,error}=await sb.from("listings").select("*").eq("status","active").order("created_at",{ascending:false}).limit(150);
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    (data||[]).forEach(r=>{pendMap[r.id]=fromRow(r)});
+    box.innerHTML='<p class="admin-rejected-note">Hide a listing to remove it from the public marketplace without deleting its record or photos. It will appear under Hidden listings and can be restored.</p>'+((data||[]).length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)} · ${esc(x.category)} · ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn" data-hide="${esc(x.id)}">Hide from homepage</button><button class="btn" data-open2="${esc(x.id)}">View listing</button></div></div>`).join(""):'<p class="meta">There are no live listings.</p>');
+  }else if(adminTab==="hidden"){
+    const {data,error}=await sb.from("listings").select("*").eq("status","archived").order("created_at",{ascending:false}).limit(150);
+    if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
+    (data||[]).forEach(r=>{pendMap[r.id]=fromRow(r)});
+    box.innerHTML='<p class="admin-rejected-note">These listings are hidden from students but remain stored with their photos. Restore a listing to make it live again.</p>'+((data||[]).length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)} · ${esc(x.category)} · ${esc(x.meet||"")}</div><div class="meta">${esc(x.details||"")}</div>${x.images[0]?`<img src="${esc(photoUrl(x.images[0]))}" alt="">`:""}<div class="row"><button class="btn pri" data-unhide="${esc(x.id)}">Restore to homepage</button><button class="btn" data-open2="${esc(x.id)}">View listing</button></div></div>`).join(""):'<p class="meta">There are no hidden listings.</p>');
   }else if(adminTab==="reports"){
     const {data,error}=await sb.from("reports").select("*").eq("status","open").order("created_at",{ascending:false});
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -1319,7 +1320,7 @@ async function adminDraw(){
       const isOnline=now-r.seenAt<=onlineMs&&now-r.interactedAt<=recentMs;
       return `<div class="ai live-user"><div class="live-user-main"><b>${esc(nameOf(r.user_id))}</b><div class="meta">${esc(r.activity||"Browsing marketplace")} · Last activity ${ago(now-r.interactedAt)}</div></div><span class="live-state ${isOnline?"online":"recent"}">${isOnline?"● Online":"Recently active"}</span></div>`;
     }).join(""):'<div class="empty"><b>No recent activity</b>Signed-in users will appear here when they use BIZ Link.</div>';
-    box.innerHTML=`<div class="live-refresh"><div><b>Live activity</b><div class="meta">Updates automatically every 30 seconds. Online = heartbeat within 2 minutes; recent = interaction within 5 minutes.</div></div><button class="btn" id="liveRefresh" type="button">Refresh now</button></div>
+    box.innerHTML=`<div class="live-refresh"><div><b>Live activity</b><div class="meta">Refreshes automatically every 15 seconds while this section is open. Online = heartbeat within 2 minutes; recent = interaction within 5 minutes.</div></div><button class="btn" id="liveRefresh" type="button">Refresh now</button></div>
       <div class="live-metrics"><div class="live-metric"><div class="meta">Currently online</div><b>${online.length}</b></div><div class="live-metric"><div class="meta">Recently active</div><b>${recent.length}</b></div></div>
       <h3 style="margin:16px 0 8px">People active in the last 5 minutes</h3>${cards}`;
   }else if(adminTab==="stats"){
@@ -1332,7 +1333,7 @@ async function adminDraw(){
     box.innerHTML=data.length?data.map(u=>`<div class="ai"><b>Student ${short(u.user_id)}</b><div class="meta">${esc(u.reason||"No reason given")}</div><div class="row"><button class="btn" data-unban="${u.user_id}">Unban</button></div></div>`).join(""):'<p class="meta">Nobody is banned.</p>';
   }
 }
-setInterval(()=>{if(adminTab==="live"&&$("#adminDlg").open)adminDraw()},30000);
+setInterval(()=>{if(adminTab==="live"&&$("#adminDlg").open)adminDraw()},15000);
 $("#adminBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
   const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
@@ -1341,7 +1342,15 @@ $("#adminBody").onclick=async e=>{
   if(b.id==="vapidCheck")return checkPhone();
   if(b.id==="vapidSave")return saveVapid();
   if(d.open2){$("#adminDlg").close();openItem(d.open2);return}
-  if(d.ok||d.no){({error:err}=await sb.from("listings").update({status:d.ok?"active":"rejected"}).eq("id",d.ok||d.no))}
+  if(d.hide){
+    const x=pendMap[d.hide];
+    if(!confirm(`Hide "${x?.name||"this listing"}" from the public homepage? It will remain in the admin dashboard and can be restored.`))return;
+    ({error:err}=await sb.from("listings").update({status:"archived"}).eq("id",d.hide));
+  }else if(d.unhide){
+    if(!confirm("Restore this listing to the public homepage?"))return;
+    ({error:err}=await sb.from("listings").update({status:"active"}).eq("id",d.unhide));
+  }
+  else if(d.ok||d.no){({error:err}=await sb.from("listings").update({status:d.ok?"active":"rejected"}).eq("id",d.ok||d.no))}
   else if(d.restore){
     if(!confirm("Restore this listing to the approval queue? It will remain hidden until approved."))return;
     ({error:err}=await sb.from("listings").update({status:"pending"}).eq("id",d.restore));
