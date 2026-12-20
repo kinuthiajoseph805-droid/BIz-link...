@@ -666,7 +666,8 @@ svg {
     <div class="f"><label id="mediaLabel">Photos or short videos (up to 4 files)</label><div class="pick" id="pick"><button type="button" class="add" id="addPhoto">＋ Add media</button></div><input id="photoIn" type="file" accept="image/*,video/mp4,video/webm" multiple hidden><div class="meta" id="videoHint">Videos: MP4 or WebM, up to 15 MB each. Short clips work best.</div></div>
     <div class="note">Buyers contact you through BIZ Link messages, so your phone number stays private unless you choose to share it under My listings. The admin checks each new listing before it goes live.</div>
     <div id="batchQueue" class="batch-queue" hidden aria-live="polite"></div>
-    <div class="row wrap"><button class="btn" type="button" data-close>Cancel</button><button class="btn" id="addBatchBtn" type="button">＋ Add another listing</button><button class="btn pri" id="sellGo" type="submit">Publish all</button></div>
+    <div class="row wrap"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="sellGo" type="submit">Publish listing</button></div>
+    <button class="btn" id="addBatchBtn" type="button" style="width:100%;margin-top:8px">＋ Add listing</button>
   </form></div></dialog>
 
 <dialog id="msgDlg"><div class="mh"><h2 id="msgTitle">Messages</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
@@ -1018,22 +1019,29 @@ function hasCurrentListing(){
 function captureCurrentListing(){
   return {id:`draft-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("#iName").value.trim(),price:Number($("#iPrice").value),type:$("#iType").value,category:$("#iCat").value,condition:$("#iCond").value,negotiable:$("#iNeg").checked,meet:$("#iMeet").value.trim(),details:$("#iDesc").value.trim(),photos:photos.slice()};
 }
+function updatePublishLabel(){
+  const total=batchListings.length+(hasCurrentListing()?1:0);
+  $("#sellGo").textContent=total>1?"Publish listings":"Publish listing";
+}
 function renderBatchQueue(){
   const box=$("#batchQueue");
   box.hidden=!batchListings.length;
-  if(!batchListings.length){box.innerHTML="";return}
-  box.innerHTML=`<div class="batch-head"><b>${batchListings.length} listing${batchListings.length===1?"":"s"} ready</b><span>Add more or publish them together.</span></div>`+batchListings.map((x,i)=>`<div class="batch-item"><div class="batch-item-info"><b>${esc(x.name)}</b><span>${esc(({Products:"Product",Services:"Service",Businesses:"Business"})[x.type]||x.type)} · KSh ${Number(x.price).toLocaleString("en-KE")} · ${x.photos.length} media</span></div><button type="button" class="batch-remove" data-batch-remove="${i}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
+  if(!batchListings.length)box.innerHTML="";
+  else box.innerHTML=`<div class="batch-head"><b>${batchListings.length} listing${batchListings.length===1?"":"s"} ready</b><span>Add more or publish them together.</span></div>`+batchListings.map((x,i)=>`<div class="batch-item"><div class="batch-item-info"><b>${esc(x.name)}</b><span>${esc(({Products:"Product",Services:"Service",Businesses:"Business"})[x.type]||x.type)} · KSh ${Number(x.price).toLocaleString("en-KE")} · ${x.photos.length} media</span></div><button type="button" class="batch-remove" data-batch-remove="${i}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
+  updatePublishLabel();
 }
 $("#batchQueue").onclick=e=>{
   const b=e.target.closest("[data-batch-remove]");if(!b)return;
   const item=batchListings.splice(Number(b.dataset.batchRemove),1)[0];
   item?.photos.forEach(p=>URL.revokeObjectURL(p.url));renderBatchQueue();
 };
+$("#sellForm").addEventListener("input",updatePublishLabel);
+$("#sellForm").addEventListener("change",updatePublishLabel);
 $("#addBatchBtn").onclick=()=>{
   if(!$("#sellForm").reportValidity())return;
   if(!hasCurrentListing())return toast("Enter the details for this listing first.");
   batchListings.push(captureCurrentListing());photos=[];drawPick();$("#sellForm").reset();fillCats();hintCat();renderBatchQueue();
-  toast("Added to your batch. You can add another listing or publish all.");
+  toast("Listing added. You can add another listing or publish it.");
 };
 async function publishListingDraft(item){
   const row={[COL.seller]:me.id,[COL.title]:item.name,[COL.price]:item.price,[COL.type]:TYPEVAL[item.type],[COL.category]:item.category,[COL.meet]:item.meet,[COL.details]:item.details,is_negotiable:item.negotiable};
@@ -1068,7 +1076,7 @@ $("#sellForm").onsubmit=async e=>{
     else if(current&&item.id===current.id){photos=[];$("#sellForm").reset();fillCats();drawPick();}
     renderBatchQueue();
   }
-  busy(b,false,"Publish all");
+  busy(b,false,batchListings.length+(hasCurrentListing()?1:0)>1?"Publish listings":"Publish listing");
   if(failed){
     const detail=[failed.message,failed.details,failed.hint].filter(Boolean).join(" ")||failed.code||"unknown error";
     return toast((published?`${published} listing${published===1?"":"s"} published. `:"")+`The next listing could not be published: ${detail}. Your remaining drafts have been kept here.`,"err");
