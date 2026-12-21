@@ -62,6 +62,7 @@ dialog[open]{animation:pop .2s ease-out}dialog::backdrop{background:#04120b99;ba
 .f{margin:12px 0}.f label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
 input:not([type=checkbox]),select,textarea{width:100%;border:1px solid var(--line);background:var(--s);border-radius:12px;padding:11px 13px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.password-wrap{position:relative}.password-wrap input{padding-right:48px}.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--mute);padding:0}.password-toggle:hover{background:var(--s2);color:var(--ink)}.password-toggle svg{width:20px;height:20px;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
 .seg{display:flex;background:var(--s2);border-radius:13px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font-weight:700;color:var(--mute)}.seg .on{background:var(--s);color:var(--ink);box-shadow:0 1px 4px #0002}
 .inbox{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -647,7 +648,7 @@ svg {
   <form id="authForm">
     <div class="f" id="nameF" hidden><label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your name"></div>
     <div class="f"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
-    <div class="f"><label for="password">Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 8 characters"></div>
+    <div class="f"><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 8 characters"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <button type="button" class="rep" id="forgot">Forgot your password?</button>
     <div id="termsF" hidden><label class="chk"><input type="checkbox" id="terms"><span>I agree to the <a href="#" data-legal="terms">Terms</a> and <a href="#" data-legal="privacy">Privacy policy</a>, including no scams, no fake or banned items and respect for other students.</span></label></div>
     <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="authGo" type="submit">Continue</button></div>
@@ -716,8 +717,8 @@ svg {
 <dialog id="itemDlg"><div class="mh"><h2 id="itTitle"></h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb" id="itBody"></div></dialog>
 
 <dialog id="newPwDlg"><div class="mh"><h2>Choose a new password</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb"><form id="newPwForm">
-  <div class="f"><label for="newPw">New password</label><input id="newPw" type="password" required minlength="6" autocomplete="new-password"></div>
-  <div class="f"><label for="newPw2">Type it again</label><input id="newPw2" type="password" required minlength="6" autocomplete="new-password"></div>
+  <div class="f"><label for="newPw">New password</label><div class="password-wrap"><input id="newPw" type="password" required minlength="6" autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+  <div class="f"><label for="newPw2">Type it again</label><div class="password-wrap"><input id="newPw2" type="password" required minlength="6" autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="newPwGo" type="submit">Save new password</button></div></form></div></dialog>
 
 <dialog id="adminDlg"><div class="mh"><h2>Admin</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
@@ -778,9 +779,22 @@ $("#themeBtn").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 /* ---------- listings ---------- */
 
-/* ---------- privacy-conscious user presence ---------- */
+/* ---------- privacy-conscious user presence and visitor tracking ---------- */
 let presenceTimer=null,presenceActivity="Browsing marketplace",presenceLastInteraction=Date.now(),presenceWriteAt=0;
 const presenceIntervalMs=45000;
+let siteVisitorId=store.get("biz_visitor_id","");
+if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(siteVisitorId)){
+  siteVisitorId=crypto.randomUUID();store.set("biz_visitor_id",siteVisitorId);
+}
+async function trackSiteVisit(){
+  if(document.visibilityState==="hidden")return;
+  const {error}=await sb.rpc("track_site_visit",{p_visitor_id:siteVisitorId});
+  if(error&&!/track_site_visit|schema cache|function/i.test(error.message||""))console.warn("Visitor tracking failed:",error.message);
+}
+trackSiteVisit();
+setInterval(trackSiteVisit,60000);
+window.addEventListener("pageshow",trackSiteVisit);
+
 async function writePresence(interacted=false){
   if(!me||document.visibilityState==="hidden")return;
   const now=Date.now();
@@ -818,6 +832,7 @@ document.addEventListener("click",e=>{
   if(!me)return;
   const t=e.target.closest("button,a,[data-open]");
   if(!t)return;
+  trackSiteVisit();
   if(t.matches("#msgBtn,#dMsg,[data-enq]"))setPresenceActivity("Using messages");
   else if(t.matches("#sellBtn,#dSell,#sellGo"))setPresenceActivity("Creating a listing");
   else if(t.matches("#authBtn,#dAcct"))setPresenceActivity("Managing account");
@@ -946,7 +961,7 @@ $("#authForm").onsubmit=async e=>{
 };
 async function account(){if(!me)return openAuth();if(confirm("Sign out of BIZ Link?")){await sb.auth.signOut();toast("You have signed out.")}}
 $("#authBtn").onclick=account;$("#dAcct").onclick=account;
-function setSession(s){const previousId=me?.id||null;me=s?.user||null;if(previousId&&previousId!==me?.id)stopPresence(previousId);if(me)startPresence();$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings();alertBanner();if(location.hash==="#chats"&&me){history.replaceState(null,"",location.pathname+location.search);openMessages()}},0)}
+function setSession(s){const previousId=me?.id||null;me=s?.user||null;if(previousId&&previousId!==me?.id)stopPresence(previousId);if(me)startPresence();trackSiteVisit();$("#authBtn").textContent=me?"Sign out":"Sign in";hello();setTimeout(()=>{refreshInbox();listen();checkAdmin();if(loaded)loadListings();alertBanner();if(location.hash==="#chats"&&me){history.replaceState(null,"",location.pathname+location.search);openMessages()}},0)}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>show("#newPwDlg"),0);setSession(s)});
 setSession((await sb.auth.getSession()).data.session);
 
@@ -1412,7 +1427,7 @@ privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Who can see what</h3><ul><li>Other students see your first name and your listings.</li><li>Your email address is not shown to other students.</li><li>If you add a phone number and choose to share it, other signed-in students can see it on your listings. People who are not signed in never see it. You can remove it at any time.</li><li>Chats are private between the two students. The admin can read a chat only if someone reports it.</li></ul>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
 <h3>Automated checks</h3><p>New listings may be checked automatically by simple rules, such as the price, the wording and whether there is a photo. These checks never read your messages. A person reviews anything that looks unclear.</p>
-<h3>Online activity</h3><p>When you are signed in, BIZ Link records a short-lived presence signal, your last activity time and a broad activity label (such as browsing the marketplace or using messages). The admin can view this information to understand platform usage and support the service. It is not used to read private message contents or track your precise location. Presence records are refreshed while you use the site and are removed when you sign out or leave the page; inactive records stop appearing in the live view.</p>
+<h3>Online activity and website visits</h3><p>BIZ Link records the last time a browser visits or uses the website. When you are signed in, this activity is associated with your account so the admin can see account activity from the last 24 hours. When you are not signed in, a random browser ID is used to count guest visits over the last 7 days; it does not reveal your real name. The admin can view these counts and lists in the Admin Dashboard. The ID may change if you clear browser data or use another device. We do not use this feature to read private message contents or track your precise location.</p>
 <h3>We don’t sell your data</h3><p>We don’t sell or rent your information to anyone.</p>
 <h3>Deleting chats and messages</h3><p>When you delete a chat or a message for yourself, it disappears from your view. The other student keeps their copy. If you delete a message for everyone, or edit it, we keep the earlier text for a while so that reported chats can be reviewed.</p>
 <h3>Seen marks</h3><p>When you open a chat, the other student can see that their messages were seen.</p>
@@ -1578,24 +1593,28 @@ async function adminDraw(){
   }else if(adminTab==="alerts"){
     box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div class="row" style="margin-top:10px"><button class="btn" id="vapidCheck">Check this phone</button></div><div id="phoneCheck"></div><div id="vapidOut"></div>`;
   }else if(adminTab==="live"){
-    if(!isAdmin)return box.innerHTML='<p class="meta">Admin access is required to view live activity.</p>';
-    const {data,error}=await sb.from("user_presence").select("user_id,last_seen,last_interaction,activity").order("last_seen",{ascending:false}).limit(150);
-    if(error)return box.innerHTML=`<div class="note">Live activity is not configured yet. Run the supplied Supabase SQL setup once, then refresh this section.<br><span class="meta">${esc(error.message)}</span></div>`;
-    const now=Date.now(),onlineMs=2*60*1000,recentMs=5*60*1000;
-    const rows=(data||[]).map(r=>({...r,seenAt:Date.parse(r.last_seen||0),interactedAt:Date.parse(r.last_interaction||0)}))
-      .filter(r=>Number.isFinite(r.interactedAt)&&now-r.interactedAt<=recentMs)
-      .sort((a,b)=>b.interactedAt-a.interactedAt);
-    await loadNames(rows.map(r=>r.user_id));
-    const online=rows.filter(r=>now-r.seenAt<=onlineMs&&now-r.interactedAt<=recentMs);
-    const recent=rows.filter(r=>now-r.interactedAt>onlineMs||now-r.seenAt>onlineMs);
-    const ago=ms=>{const m=Math.max(0,Math.floor(ms/60000));return m<1?"Just now":m+" min ago"};
-    const cards=rows.length?rows.map(r=>{
-      const isOnline=now-r.seenAt<=onlineMs&&now-r.interactedAt<=recentMs;
-      return `<div class="ai live-user"><div class="live-user-main"><b>${esc(nameOf(r.user_id))}</b><div class="meta">${esc(r.activity||"Browsing marketplace")} · Last activity ${ago(now-r.interactedAt)}</div></div><span class="live-state ${isOnline?"online":"recent"}">${isOnline?"● Online":"Recently active"}</span></div>`;
-    }).join(""):'<div class="empty"><b>No recent activity</b>Signed-in users will appear here when they use BIZ Link.</div>';
-    box.innerHTML=`<div class="live-refresh"><div><b>Live activity</b><div class="meta">Refreshes automatically every 15 seconds while this section is open. Online = heartbeat within 2 minutes; recent = interaction within 5 minutes.</div></div><button class="btn" id="liveRefresh" type="button">Refresh now</button></div>
-      <div class="live-metrics"><div class="live-metric"><div class="meta">Currently online</div><b>${online.length}</b></div><div class="live-metric"><div class="meta">Recently active</div><b>${recent.length}</b></div></div>
-      <h3 style="margin:16px 0 8px">People active in the last 5 minutes</h3>${cards}`;
+    if(!isAdmin)return box.innerHTML='<p class="meta">Admin access is required to view activity and visitors.</p>';
+    const {data,error}=await sb.from("site_visitors").select("visitor_id,user_id,first_seen,last_seen,visit_count").gte("last_seen",new Date(Date.now()-7*86400000).toISOString()).order("last_seen",{ascending:false}).limit(5000);
+    if(error)return box.innerHTML=`<div class="note">Visitor tracking is not configured yet. Run the supplied Supabase SQL setup once, then refresh this section.<br><span class="meta">${esc(error.message)}</span></div>`;
+    const now=Date.now(),dayMs=86400000,sevenDaysMs=7*dayMs;
+    const uniqueLatest=rows=>{
+      const map=new Map();
+      (rows||[]).forEach(r=>{
+        const key=r.user_id?"user:"+r.user_id:"guest:"+r.visitor_id;
+        const old=map.get(key);if(!old||Date.parse(r.last_seen)>Date.parse(old.last_seen))map.set(key,r);
+      });
+      return [...map.values()].sort((a,b)=>Date.parse(b.last_seen)-Date.parse(a.last_seen));
+    };
+    const recent=uniqueLatest((data||[]).filter(r=>Number.isFinite(Date.parse(r.last_seen))&&now-Date.parse(r.last_seen)<=dayMs));
+    const visitors=uniqueLatest((data||[]).filter(r=>Number.isFinite(Date.parse(r.last_seen))&&now-Date.parse(r.last_seen)<=sevenDaysMs));
+    await loadNames([...recent,...visitors].map(r=>r.user_id));
+    const ago=ms=>{const m=Math.max(0,Math.floor(ms/60000));if(m<1)return "Just now";if(m<60)return m+" min ago";const h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");const d=Math.floor(h/24);return d+(d===1?" day ago":" days ago")};
+    const visitorCards=(rows,empty)=>rows.length?rows.map(r=>`<div class="ai live-user"><div class="live-user-main"><b>${esc(r.user_id?nameOf(r.user_id):"Guest visitor")}</b><div class="meta">${r.user_id?"Registered user":"Anonymous browser visitor"} · Last visit ${ago(now-Date.parse(r.last_seen))} · ${Number(r.visit_count)||1} visit${Number(r.visit_count)===1?"":"s"}</div></div><span class="live-state recent">${r.user_id?"Signed in":"Guest"}</span></div>`).join(""):`<div class="empty"><b>${empty}</b>Visitors will appear here as they use BIZ Link.</div>`;
+    box.innerHTML=`<div class="live-refresh"><div><b>Activity & visitor tracking</b><div class="meta">Automatically refreshed every 60 seconds while the dashboard is open.</div></div><button class="btn" id="liveRefresh" type="button">Refresh now</button></div>
+      <div class="live-metrics"><div class="live-metric"><div class="meta">Active in the last 24 hours</div><b>${recent.length}</b></div><div class="live-metric"><div class="meta">Visitors in the last 7 days</div><b>${visitors.length}</b></div></div>
+      <h3 style="margin:16px 0 8px">People active in the last 24 hours (${recent.length})</h3>${visitorCards(recent,"No activity in the last 24 hours")}
+      <h3 style="margin:20px 0 8px">People who visited in the last 7 days (${visitors.length})</h3>${visitorCards(visitors,"No visits in the last 7 days")}
+      <p class="meta" style="margin-top:12px">Privacy note: guest visitors are counted by a random ID stored in their browser. This does not reveal their real name or prove that separate devices belong to separate people. Clearing browser data or changing devices may count the same person again.</p>`;
   }else if(adminTab==="stats"){
     const {data,error}=await sb.rpc("admin_stats");
     if(error)return box.innerHTML=`<p class="meta">${esc(error.message)}</p>`;
@@ -1606,7 +1625,7 @@ async function adminDraw(){
     box.innerHTML=data.length?data.map(u=>`<div class="ai"><b>Student ${short(u.user_id)}</b><div class="meta">${esc(u.reason||"No reason given")}</div><div class="row"><button class="btn" data-unban="${u.user_id}">Unban</button></div></div>`).join(""):'<p class="meta">Nobody is banned.</p>';
   }
 }
-setInterval(()=>{if(adminTab==="live"&&$("#adminDlg").open)adminDraw()},15000);
+setInterval(()=>{if(adminTab==="live"&&$("#adminDlg").open)adminDraw()},60000);
 $("#adminBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;let err=null;
   const done=(id,st)=>sb.from("reports").update({status:st,handled_by:me.id,handled_at:new Date().toISOString()}).eq("id",id);
@@ -1761,6 +1780,20 @@ $("#installGo").onclick=async()=>{if(!installEv)return;installEv.prompt();await 
 $("#installX").onclick=()=>{$("#installNote").hidden=true;store.set("biz_install_off",true)};
 addEventListener("appinstalled",()=>{$("#installNote").hidden=true});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+document.addEventListener("click",e=>{
+  const toggle=e.target.closest("[data-password-toggle]");
+  if(!toggle)return;
+  const input=toggle.parentElement.querySelector("input");
+  if(!input)return;
+  const reveal=input.type==="password";
+  input.type=reveal?"text":"password";
+  toggle.setAttribute("aria-label",reveal?"Hide password":"Show password");
+  toggle.title=reveal?"Hide password":"Show password";
+  toggle.innerHTML=reveal
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+});
 
 tabs();loadListings();loadAds();loadVapid();loadVideoSetting();
 </script>
