@@ -745,6 +745,12 @@ svg {
   <div class="f"><label for="repNote">Tell us more (optional)</label><textarea id="repNote" rows="3" maxlength="500"></textarea></div>
   <div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" id="repGo" type="submit">Send report</button></div></form></div></dialog>
 
+<button class="btn pri" id="helpBtn" type="button" style="position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:19;box-shadow:0 4px 14px #0004">? Help</button>
+<dialog id="helpDlg"><div class="mh"><h2>BIZ Link help</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
+  <div class="meta">Answers come from Google's AI and can be wrong. Google may use what you type, so don't share personal details, passwords or M-Pesa PINs.</div>
+  <div class="chat" id="helpChat" aria-live="polite"><div class="msg">Hi! Ask me how to buy, sell or find your way around BIZ Link.</div></div>
+  <form class="send" id="helpForm"><textarea id="helpText" rows="1" maxlength="500" required placeholder="How do I sell something?" aria-label="Your question"></textarea><button class="btn pri" id="helpGo" type="submit">Ask</button></form>
+</div></dialog>
 <div id="toasts" role="status"></div>
 
 <script type="module">
@@ -1531,6 +1537,22 @@ $("#repForm").onsubmit=async e=>{
   busy(b,false,"Send report");
   if(error)return toast("Could not send the report: "+error.message,"err");
   $("#repForm").reset();$("#repDlg").close();toast("Thank you. The admin will review your report.");
+};
+
+/* ---------- AI help ---------- */
+let helpLog=[];
+function helpSay(text,mine){const el=document.createElement("div");el.className="msg"+(mine?" me":"");el.textContent=text;$("#helpChat").append(el);$("#helpChat").scrollTop=$("#helpChat").scrollHeight;return el}
+$("#helpBtn").onclick=()=>show("#helpDlg");
+$("#helpForm").onsubmit=async e=>{
+  e.preventDefault();const q=$("#helpText").value.trim();if(!q||$("#helpGo").disabled)return;
+  helpSay(q,true);$("#helpText").value="";
+  if(!me)return helpSay("To ask me questions, first sign in: close this box and tap Account. New here? Choose Create account.");
+  $("#helpGo").disabled=true;const wait=helpSay("Thinking…");
+  helpLog.push({role:"user",content:q});
+  const {data,error}=await sb.functions.invoke("help-assistant",{body:{messages:helpLog.slice(-5)}});
+  if(data?.answer){wait.textContent=data.answer;helpLog.push({role:"assistant",content:data.answer})}
+  else{helpLog.pop();const info=await error?.context?.json?.().catch(()=>null);wait.textContent=info?.error||"The assistant is unavailable right now. Please try again."}
+  $("#helpGo").disabled=false;
 };
 
 /* ---------- admin ---------- */
