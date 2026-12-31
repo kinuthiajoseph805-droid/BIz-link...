@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BIZ Link">
-<meta name="description" content="BIZ Link is a marketplace for campus communities and their neighbours.">
-<title>BIZ Link | Campus and community marketplace</title>
+<meta name="description" content="BIZ Link is a marketplace for students and their neighbours.">
+<title>BIZ Link | Campus marketplace</title>
 <style>
 :root{--bg:#f4f7f5;--s:#fff;--s2:#e9f2ed;--ink:#12261c;--mute:#5f7367;--line:#dbe5df;--brand:#0a7a4b;--brand-d:#07603a;--sun:#ffc83d;--bad:#c23b3b;--sh:0 12px 34px rgba(10,60,35,.12);color-scheme:light}
 :root[data-theme=dark]{--bg:#0d1511;--s:#16211b;--s2:#1f2e26;--ink:#eaf4ee;--mute:#9db2a5;--line:#2a3b32;--brand:#1fa56d;--brand-d:#178556;--sh:0 12px 34px rgba(0,0,0,.4);color-scheme:dark}
@@ -658,15 +658,15 @@ svg {
 
 <div class="wrap">
   <section class="hero">
-    <div class="hero-kicker"><span class="live-dot"></span> THE CAMPUS MARKETPLACE <span class="kicker-divider">•</span> YOUR COMMUNITY</div>
+    <div class="hero-kicker"><span class="live-dot"></span> THE CAMPUS MARKETPLACE</div>
     <h1 class="hero-brand">BUY <span>SELL</span><br><strong>CONNECT</strong></h1>
-    <p class="lead">Find books, gadgets, food and local services from people around your campus and community, then message them privately.</p>
+    <p class="lead">Find books, gadgets, food and local services from people around your campus, then message them privately.</p>
     <label class="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="What are you looking for today?" aria-label="Search"><button class="btn pri" type="button" id="goBtn">Search</button></label>
     <div class="quick-search"><span>Popular:</span><button type="button" data-quick-search="Electronics">Electronics</button><button type="button" data-quick-search="Food">Food & snacks</button><button type="button" data-quick-search="Shoes">Shoes</button><button type="button" data-quick-search="Books">Books</button></div>
     <div class="hero-foot"><span><b>Discover</b> what’s available</span><span class="hero-foot-sep"></span><span><b>Connect</b> with local sellers</span><span class="hero-foot-sep"></span><span><b>Meet</b> safely in public</span></div>
   </section>
     <section class="deals-panel" id="dealsPanel" aria-label="Local deals">
-      <div class="section-head"><div><span class="eyebrow">LOCAL FINDS</span><h2>Local deals & picks</h2><p>Featured listings selected for the community.</p></div></div>
+      <div class="section-head"><div><span class="eyebrow">LOCAL FINDS</span><h2>Local deals & picks</h2><p>Featured listings selected for you.</p></div></div>
       <div class="deal-feed" id="dealFeed"><div class="feed-empty">Featured local picks will appear here.</div></div>
     </section>
   <section id="market">
@@ -684,9 +684,9 @@ svg {
     </section>
     <main class="grid" id="grid" aria-live="polite"></main>
   </section>
-  <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of people around your campus and community. Featured spots are available.</p></div>
+  <section class="ad" id="advertise"><div><h2>Advertise with BIZ Link</h2><p>Put your shop, service or event in front of people around your campus. Featured spots are available.</p></div>
     <div class="btns"><a class="btn pri" href="https://wa.me/254746380082?text=Hello%2C%20I%20would%20like%20to%20advertise%20on%20BIZ%20Link." target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn" href="mailto:kinuthiajoseph161@gmail.com?subject=Advertising%20on%20BIZ%20Link">Email us</a><button class="btn" id="advOpts" type="button">See options</button></div></section>
-  <footer>BIZ Link, your campus and community marketplace around your campus and community. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a id="chanLink" hidden target="_blank" rel="noopener">Join our WhatsApp channel for new listings</a><br><a href="#" data-legal="terms">Terms</a>, <a href="#" data-legal="privacy">Privacy policy</a> and <a href="#" data-legal="cookies">Cookie policy</a></footer>
+  <footer>BIZ Link, your campus marketplace around your campus. Meet in public, familiar places and pay only when you have seen the item.<br>Need help or want to report a scammer? Call or <a href="https://wa.me/254746380082" target="_blank" rel="noopener">WhatsApp</a> the admin on <a href="tel:+254746380082">0746380082</a>, or email <a href="mailto:kinuthiajoseph161@gmail.com">kinuthiajoseph161@gmail.com</a>.<br>If BIZ Link helps you, you can optionally support its running costs by M-Pesa to 0746380082.<br><a id="chanLink" hidden target="_blank" rel="noopener">Join our WhatsApp channel for new listings</a><br><a href="#" data-legal="terms">Terms</a>, <a href="#" data-legal="privacy">Privacy policy</a> and <a href="#" data-legal="cookies">Cookie policy</a></footer>
 </div>
 
 <nav class="dock" aria-label="Quick navigation">
@@ -801,7 +801,7 @@ svg {
 
 <button class="btn pri" id="helpBtn" type="button" style="position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:19;box-shadow:0 4px 14px #0004">? Help</button>
 <dialog id="helpDlg"><div class="mh"><h2>BIZ Link help</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="mb">
-  <div class="meta">Answers come from Google's AI and can be wrong. Google may use what you type, so don't share personal details, passwords or M-Pesa PINs.</div>
+  <div class="meta">AI can make mistakes.</div>
   <div class="chat" id="helpChat" aria-live="polite"><div class="msg">Hi! Ask me how to buy, sell or find your way around BIZ Link.</div></div>
   <form class="send" id="helpForm"><textarea id="helpText" rows="1" maxlength="500" required placeholder="How do I sell something?" aria-label="Your question"></textarea><button class="btn pri" id="helpGo" type="submit">Ask</button></form>
 </div></dialog>
@@ -986,7 +986,7 @@ function draw(){
   const rows=listings.filter(x=>!isExpired(x));
   $("#label").textContent=LABEL[type];$("#count").textContent=`${rows.length} ${rows.length===1?"result":"results"}`;
   drawDiscovery(rows);
-  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Nearby")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help your community find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<article class="card${x.featured?" feat":""}"><div class="pic${x.images?.length?" has":""}" data-open="${esc(x.id)}">${x.images?.length?(isVideoPath(x.images[0])?`<video src="${esc(photoUrl(x.images[0]))}#t=0.1" muted playsinline preload="metadata"></video><span class="video-mark">▶ VIDEO</span>`:`<img src="${esc(thumbUrl(x.images[0]))}" data-full="${esc(photoUrl(x.images[0]))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${esc(x.name)}" loading="lazy">`):x.emoji}<em>${esc(x.category)}</em>${x.featured?'<em class="ft">Featured</em>':""}${x.images.length>1?`<em class="cnt">▧ ${x.images.length}</em>`:""}${x.status&&x.status!=="active"?`<em class="st">${STATUS[x.status]||esc(x.status)}</em>`:""}</div><div class="cb"><h3 data-open="${esc(x.id)}">${isNew(x)?'<span class="nw">New</span> ':""}${esc(x.name)}</h3><div class="price">${ksh(x.price)}</div><div class="meta seller-line">${esc([x.condition,x.meet].filter(Boolean).join(", ")||"Nearby")}${verified.has(x.seller_id)?VB:""}</div><p class="desc">${esc(x.details||"Message the seller for details.")}</p><div class="acts"><button class="btn pri" data-enq="${esc(x.id)}">Message</button><button class="btn" data-save="${esc(x.id)}" aria-pressed="${saved.has(String(x.id))}">${saved.has(String(x.id))?"♥ Saved":"♡ Save"}</button></div>${x.seller_id&&(!me||x.seller_id!==me.id)?`<button class="rep" data-rep="${esc(x.id)}">Report this listing</button>`:""}</div></article>`).join("")+(more?'<div style="grid-column:1/-1;text-align:center"><button class="btn" id="moreBtn">Show more</button></div>':""):`<div class="empty"><b>No listings here yet</b>Be the first to list something and help others find you.<br><button class="btn pri" id="emptySell" style="margin-top:14px">List something</button></div>`;
 }
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){type=t;cat="All";tabs();loadListings()}};
 $("#chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;if(c!=="All"){const p=store.get("biz_interest_categories",[]);store.set("biz_interest_categories",[c,...p.filter(v=>v!==c)].slice(0,8))}tabs();loadListings()}};
@@ -1295,7 +1295,7 @@ async function enquire(item){
 }
 $("#dHome").onclick=()=>scrollTo({top:0});
 async function shareBizLink(){
-  const shareData={title:"BIZ Link - Campus and Community Marketplace",text:"Join BIZ Link to discover and share products, services and businesses around your campus and community.",url:location.href.split("#")[0]};
+  const shareData={title:"BIZ Link - Campus Marketplace",text:"Join BIZ Link to discover and share products, services and businesses around your campus.",url:location.href.split("#")[0]};
   try{
     if(navigator.share){await navigator.share(shareData)}
     else{
@@ -1486,7 +1486,7 @@ $("#editForm").onsubmit=async e=>{
 /* ---------- terms and privacy ---------- */
 const LEGAL={
 terms:`<p class="meta">Last updated 30 November 2026</p>
-<h3>What BIZ Link is</h3><p>BIZ Link lets students and people in the surrounding community list items and services and message each other. We don’t sell anything, hold your money or deliver goods. Every deal is between the buyer and the seller.</p>
+<h3>What BIZ Link is</h3><p>BIZ Link lets students and people nearby list items and services and message each other. We don’t sell anything, hold your money or deliver goods. Every deal is between the buyer and the seller.</p>
 <h3>Your account</h3><p>Use your real name and keep your password private. One person, one account. You are responsible for what happens on your account.</p>
 <h3>Rules</h3><ul><li>No scams, fake or misleading listings.</li><li>No stolen, illegal or dangerous items.</li><li>No harassment, abuse or spam.</li><li>Don’t share other people’s private details.</li><li>Don’t ask anyone to pay before they have seen the item.</li></ul>
 <h3>Approval and removal</h3><p>New listings are checked by the admin before they go live. The admin may remove listings or suspend accounts that break these rules, with or without warning.</p>
@@ -1496,7 +1496,7 @@ terms:`<p class="meta">Last updated 30 November 2026</p>
 <h3>Contact</h3><p>Call or WhatsApp 0746380082, or email kinuthiajoseph161@gmail.com.</p>`,
 privacy:`<p class="meta">Last updated 30 November 2026</p>
 <h3>What we collect</h3><p>Your name, email address and password, your phone number if you add one, the listings and photos you post, your messages and your reports. Your password is handled securely by our database provider, and we can’t read it.</p>
-<h3>Why we collect it</h3><p>To run the marketplace, show your listings, let people message each other, keep the community safe and contact you about your account.</p>
+<h3>Why we collect it</h3><p>To run the marketplace, show your listings, let people message each other, keep users safe and contact you about your account.</p>
 <h3>Who can see what</h3><ul><li>Other users see your first name and your listings.</li><li>Your email address is not shown to other users.</li><li>If you add a phone number and choose to share it, other signed-in users can see it on your listings. People who are not signed in never see it. You can remove it at any time.</li><li>Chats are private between the two people. The admin can read a chat only if someone reports it.</li></ul>
 <h3>Where it’s stored</h3><p>Your data is stored with Supabase, a cloud provider. Its servers may be outside Kenya.</p>
 <h3>Automated checks</h3><p>New listings may be checked automatically by simple rules, such as the price, the wording and whether there is a photo. These checks never read your messages. A person reviews anything that looks unclear.</p>
@@ -1650,10 +1650,10 @@ $("#shopBody").onclick=async e=>{
 const short=id=>id?String(id).slice(0,8):"unknown";
 async function checkAdmin(){isAdmin=false;if(me){const {data}=await sb.rpc("is_admin");isAdmin=data===true}$("#adminBtn").hidden=!isAdmin;adminCount()}
 async function adminCount(){
-  const el=$("#adminDot");if(!isAdmin){el.hidden=true;document.title="BIZ Link | Campus and community marketplace";return}
+  const el=$("#adminDot");if(!isAdmin){el.hidden=true;document.title="BIZ Link | Campus marketplace";return}
   const [a,b]=await Promise.all([sb.from("listings").select("id",{count:"exact",head:true}).eq("status","pending"),sb.from("reports").select("id",{count:"exact",head:true}).eq("status","open")]);
   const n=(a.count||0)+(b.count||0);el.textContent=n>99?"99+":n;el.hidden=!n;
-  document.title=(n?`(${n}) `:"")+"BIZ Link | Campus and community marketplace";
+  document.title=(n?`(${n}) `:"")+"BIZ Link | Campus marketplace";
 }
 setInterval(adminCount,60000);
 $("#adminBtn").onclick=()=>{show("#adminDlg");adminDraw()};
