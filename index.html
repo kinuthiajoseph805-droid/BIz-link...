@@ -734,6 +734,7 @@ svg {
     <button data-a="live" type="button"><span class="admin-nav-icon">●</span><span><b>Live activity</b><small>Online and recently active</small></span></button>
     <button data-a="promote" type="button"><span class="admin-nav-icon">↗</span><span><b>Promotion</b><small>Ads and featured items</small></span></button>
     <button data-a="media" type="button"><span class="admin-nav-icon">▶</span><span><b>Videos</b><small>Turn uploads on or off</small></span></button>
+    <button data-a="expiry" type="button"><span class="admin-nav-icon">◷</span><span><b>Expiry</b><small>30-day limit on or off</small></span></button>
     <button data-a="alerts" type="button"><span class="admin-nav-icon">♧</span><span><b>Alerts</b><small>Notification setup</small></span></button>
     <button data-a="verified" type="button"><span class="admin-nav-icon">✓</span><span><b>Verified</b><small>Trusted sellers</small></span></button>
   </nav>
@@ -853,7 +854,9 @@ async function loadVerified(ids){const need=[...new Set(ids.filter(Boolean))];if
 const VB='<span class="verified" title="Verified by the BIZ Link admin"><i>✓</i> Verified</span>';
 const vtick=id=>verified.has(id)?" "+VB:"";
 const daysLeft=iso=>{const d=Math.max(0,Math.ceil((Date.parse(iso)-Date.now())/864e5));return d+(d===1?" day":" days")};
-const isExpired=x=>x.status==="active"&&!!x.expires&&Date.parse(x.expires)<Date.now();
+/* Admin switch for listing expiry. No saved setting means expiry is on. */
+let expiryOn=true;
+const isExpired=x=>expiryOn&&x.status==="active"&&!!x.expires&&Date.parse(x.expires)<Date.now();
 const visitAt=store.get("biz_last_visit",0);store.set("biz_last_visit",Date.now());
 const isNew=x=>visitAt>0&&!!x.created&&Date.parse(x.created)>visitAt&&x.status==="active"&&(!me||x.seller_id!==me.id);
 async function loadNames(ids){const need=[...new Set(ids.filter(i=>i&&!nameCache[i]))];if(!need.length)return;const {data}=await sb.from("student_names").select("user_id,name").in("user_id",need);(data||[]).forEach(r=>nameCache[r.user_id]=r.name)}
@@ -888,7 +891,7 @@ function notifyStatus(){
   listings.filter(x=>x.seller_id===me.id).forEach(x=>{now[x.id]=x.status;
     if(prev[x.id]==="pending"&&x.status==="active")toast("Your listing “"+x.name+"” was approved.");
     if(prev[x.id]==="pending"&&x.status==="rejected")toast("Your listing “"+x.name+"” was not approved.","err");
-    const left=x.status==="active"&&x.expires?Date.parse(x.expires)-Date.now():null;
+    const left=expiryOn&&x.status==="active"&&x.expires?Date.parse(x.expires)-Date.now():null;
     if(left!==null&&left>0&&left<3*864e5&&!store.get("biz_exp_"+x.id,0)){toast("Your listing “"+x.name+"” expires in "+daysLeft(x.expires)+". Open My listings to renew it.");store.set("biz_exp_"+x.id,1)}});
   store.set(key,{...prev,...now});
 }
@@ -995,6 +998,10 @@ function setVideosOn(on){videosOn=on;applyVideoSetting()}
 async function loadVideoSetting(){
   const {data}=await sb.from("app_settings").select("value").eq("key","videos_enabled").maybeSingle();
   videosOn=data?.value!=="off";applyVideoSetting();
+}
+async function loadExpirySetting(){
+  const {data}=await sb.from("app_settings").select("value").eq("key","expiry_enabled").maybeSingle();
+  expiryOn=data?.value!=="off";if(loaded)draw();
 }
 const photoUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
 const isVideoPath=p=>/\.(mp4|webm|mov)$/i.test(String(p||""));
@@ -1322,7 +1329,7 @@ async function openMine(){
   await loadVerified([me.id]);
   const verBox=verified.has(me.id)?`<div class="ai"><b>Verified seller ${VB}</b><div class="meta">Buyers see a blue Verified mark on your listings.</div></div>`:`<div class="ai"><b>Get verified</b><div class="meta">Verified sellers get a blue mark that builds trust. Message the admin with your name and student ID, and they will check it.</div><div class="row"><a class="btn" href="https://wa.me/254746380082?text=${encodeURIComponent("Hi, I would like to be verified on BIZ Link. My name is "+(me.user_metadata?.full_name||"")+".")}" target="_blank" rel="noopener">Ask the admin on WhatsApp</a></div></div>`;
   const alertBox=vapidPub&&"Notification" in window?`<div class="ai"><b>Message alerts</b><div class="meta">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"On for this phone.":"Off for this phone."}</div><div class="row"><button class="btn" id="alertTog">${store.get("biz_alerts",false)&&Notification.permission==="granted"?"Turn off":"Turn on"}</button>${isAdmin&&store.get("biz_alerts",false)&&Notification.permission==="granted"?'<button class="btn" id="alertTest">Send a test alert</button>':""}</div></div>`:"";
-  box.innerHTML=verBox+alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
+  box.innerHTML=verBox+alertBox+phoneBox+(data.length?data.map(fromRow).map(x=>`<div class="ai"><b>${esc(x.name)}</b><div class="meta">${ksh(x.price)}. ${isExpired(x)?"Expired":(STATUS[x.status]||esc(x.status))}${expiryOn&&x.status==="active"&&x.expires&&!isExpired(x)?", "+daysLeft(x.expires)+" left":""}</div><div class="row wrap">${expiryOn&&x.status==="active"?`<button class="btn pri" data-renew="${esc(x.id)}">Renew 30 days</button>`:""}${x.status==="active"||x.status==="pending"?`<button class="btn" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-sold="${esc(x.id)}">Mark as sold</button>`:""}<button class="btn" data-del="${esc(x.id)}">Remove</button></div></div>`).join(""):'<p class="meta">You haven’t posted anything yet. Tap Sell to start.</p>');
 }
 $("#mineBody").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -1590,6 +1597,10 @@ async function adminDraw(){
   }else if(adminTab==="media"){
     if(!isAdmin)return box.innerHTML='<p class="meta">Admin access is required.</p>';
     box.innerHTML=`<div class="ai"><b>Video uploads: ${videosOn?"on":"off"}</b><div class="meta">${videosOn?"Students can add one short video to each listing.":"Students cannot add videos. The video option is hidden on the sell form, and only photos can be added."}</div><div class="meta">Turning videos off saves storage space. Videos already on listings stay visible.</div><div class="row"><button class="btn ${videosOn?"":"pri"}" id="vidToggle" type="button">${videosOn?"Turn video uploads off":"Turn video uploads on"}</button></div></div>`;
+  }else if(adminTab==="expiry"){
+    if(!isAdmin)return box.innerHTML='<p class="meta">Admin access is required.</p>';
+    await loadExpirySetting();
+    box.innerHTML=`<div class="ai"><b>Listing expiry: ${expiryOn?"on":"off"}</b><div class="meta">${expiryOn?"Listings stop showing when their expiry date passes.":"Listings stay visible after their expiry date."}</div><div class="meta">Turning expiry back on hides any listing whose date has already passed, until its owner renews it.</div><div class="row wrap"><button class="btn ${expiryOn?"":"pri"}" id="expToggle" type="button">${expiryOn?"Turn expiry off":"Turn expiry on"}</button></div></div>`;
   }else if(adminTab==="alerts"){
     box.innerHTML=`<p class="meta">Phone alerts for new messages need a pair of keys. Make them once. If alerts already work, do not make new keys, because students would have to turn alerts on again.</p><div class="row"><button class="btn pri" id="vapidGen">Make keys</button></div><div class="row" style="margin-top:10px"><button class="btn" id="vapidCheck">Check this phone</button></div><div id="phoneCheck"></div><div id="vapidOut"></div>`;
   }else if(adminTab==="live"){
@@ -1638,6 +1649,14 @@ $("#adminBody").onclick=async e=>{
     b.disabled=false;
     if(ve)return toast("Could not change video uploads: "+ve.message,"err");
     setVideosOn(on);toast(on?"Video uploads are on.":"Video uploads are off. New listings can only have photos.");
+    return adminDraw();
+  }
+  if(b.id==="expToggle"){
+    const on=!expiryOn;b.disabled=true;
+    const {error:xe}=await sb.from("app_settings").upsert({key:"expiry_enabled",value:on?"on":"off"});
+    b.disabled=false;
+    if(xe)return toast("Could not change listing expiry: "+xe.message,"err");
+    expiryOn=on;draw();toast(on?"Listing expiry is on.":"Listing expiry is off.");
     return adminDraw();
   }
   if(b.id==="vapidSave")return saveVapid();
@@ -1795,7 +1814,8 @@ document.addEventListener("click",e=>{
     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
 });
 
-tabs();loadListings();loadAds();loadVapid();loadVideoSetting();
+tabs();loadListings();loadAds();loadVapid();loadVideoSetting();loadExpirySetting();
 </script>
+<script src="/reeper-widget.js"></script>
 </body>
 </html>
